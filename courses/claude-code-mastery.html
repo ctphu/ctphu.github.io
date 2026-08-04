@@ -1,362 +1,724 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
-  <!-- ============ BASIC META ============ -->
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Môn Học: Claude Code Mastery for Developers — ThS. Cao Thanh Phú</title>
-  <meta name="description" content="Học liệu & Bài giảng khóa Claude Code Mastery cho Developers - ThS. Cao Thanh Phú." />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E⚡%3C/text%3E%3C/svg%3E" />
-
-  <!-- ============ FONTS ============ -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-  <!-- ============ STYLES ============ -->
-  <style>
-    :root{
-      --bg: #0b1220;
-      --bg-soft: #0f172a;
-      --card: #111827;
-      --text: #e5e7eb;
-      --text-dim: #9ca3af;
-      --brand: #3b82f6; /* blue-500 */
-      --brand-2: #22d3ee; /* cyan-400 */
-      --accent: #a78bfa; /* violet-400 */
-      --radius: 16px;
-      --shadow: 0 10px 30px rgba(0,0,0,.25);
-      --maxw: 1120px;
-    }
-    *{ box-sizing: border-box }
-    html,body{ margin:0; padding:0; font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; color: var(--text); background: radial-gradient(1200px 600px at 70% -10%, rgba(167,139,250,.25), rgba(34,211,238,.08) 40%, transparent 60%), var(--bg); min-height: 100vh; display: flex; flex-direction: column; }
-    a{ color: var(--brand-2); text-decoration: none }
-    a:hover{ text-decoration: underline }
-    .container{ max-width: var(--maxw); margin: 0 auto; padding: 0 20px; width: 100%; }
-    header{ position: sticky; top:0; backdrop-filter: blur(8px); background: rgba(11,18,32,.75); border-bottom: 1px solid rgba(255,255,255,.06); z-index: 50 }
-    nav{ display:flex; align-items:center; justify-content:space-between; padding: 14px 0 }
-    .brand{ display:flex; align-items:center; gap:12px; font-weight:700; color: var(--text); }
-    .brand-logo{ width:34px; height:34px; display:grid; place-items:center; border-radius:10px; background: linear-gradient(145deg,var(--accent),var(--brand-2)); box-shadow: var(--shadow) }
-    .nav-links{ display:flex; gap:18px; font-weight:500 }
-    .nav-links a{ color: var(--text); opacity:.85; transition: opacity .2s, color .2s }
-    .nav-links a:hover, .nav-links a.active{ opacity:1; color: var(--brand-2) }
-    .cta{ display:inline-flex; align-items:center; gap:10px; background: linear-gradient(135deg,var(--accent),var(--brand-2)); border:none; color:white; padding:10px 16px; border-radius: 12px; font-weight:600; box-shadow: var(--shadow) }
-
-    /* Breadcrumbs */
-    .breadcrumb{ display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text-dim); padding-top: 24px; }
-    .breadcrumb a{ color: var(--text-dim); }
-    .breadcrumb a:hover{ color: var(--brand-2); text-decoration: none; }
-    .breadcrumb span{ opacity: 0.5; }
-
-    /* Course Header Hero */
-    .course-hero{ padding: 24px 0 36px; border-bottom: 1px solid rgba(255,255,255,.06); }
-    .course-badge-group{ display: flex; gap: 10px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
-    .badge{ display:inline-flex; gap:6px; align-items:center; padding:6px 12px; border-radius:999px; background: rgba(167,139,250,.15); color: #c084fc; font-weight:600; font-size: 13px; border:1px solid rgba(167,139,250,.25) }
-    .badge-cyan{ background: rgba(34,211,238,.15); color: #22d3ee; border-color: rgba(34,211,238,.25); }
-    h1{ font-size: clamp(26px, 3.5vw, 38px); margin: 0 0 12px; font-weight: 700; line-height: 1.2; }
-    .course-meta-bar{ display: flex; gap: 24px; flex-wrap: wrap; color: var(--text-dim); font-size: 14px; margin-top: 16px; }
-    .meta-item{ display: flex; align-items: center; gap: 6px; }
-
-    /* Content Layout */
-    .course-layout{ display: grid; grid-template-columns: 2.2fr 1fr; gap: 32px; padding: 40px 0; }
-    @media (max-width: 860px){ .course-layout{ grid-template-columns: 1fr; } }
-
-    /* Sections & Cards */
-    .section-block{ margin-bottom: 40px; }
-    .block-title{ font-size: 22px; font-weight: 700; margin: 0 0 16px; display: flex; align-items: center; gap: 10px; }
-    .block-title svg{ color: var(--accent); }
-    
-    .card-box{ background: rgba(17,24,39,.6); border: 1px solid rgba(255,255,255,.08); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow); }
-    .objectives-list{ display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; list-style: none; padding: 0; margin: 0; }
-    .objectives-list li{ display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.5; color: var(--text); }
-    .objectives-list svg{ color: #c084fc; flex-shrink: 0; margin-top: 2px; }
-
-    /* Curriculum Accordion */
-    .accordion{ display: flex; flex-direction: column; gap: 12px; }
-    .acc-item{ background: rgba(17,24,39,.7); border: 1px solid rgba(255,255,255,.08); border-radius: 12px; overflow: hidden; transition: border-color .2s; }
-    .acc-item:hover{ border-color: rgba(167,139,250,.3); }
-    .acc-header{ padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; user-select: none; font-weight: 600; font-size: 16px; background: rgba(255,255,255,.02); }
-    .acc-header .acc-title{ display: flex; align-items: center; gap: 12px; }
-    .acc-num{ width: 28px; height: 28px; border-radius: 8px; background: rgba(167,139,250,.2); color: #c084fc; display: grid; place-items: center; font-size: 13px; font-weight: 700; }
-    .acc-icon{ transition: transform .3s ease; }
-    .acc-item.open .acc-icon{ transform: rotate(180deg); }
-    .acc-body{ padding: 0 20px 20px; display: none; border-top: 1px solid rgba(255,255,255,.05); font-size: 14px; line-height: 1.6; color: var(--text-dim); }
-    .acc-item.open .acc-body{ display: block; padding-top: 16px; }
-
-    .lesson-resources{ display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
-    .res-pill{ display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.08); font-size: 13px; font-weight: 500; color: var(--text); transition: all .2s; }
-    .res-pill:hover{ background: rgba(167,139,250,.2); border-color: var(--accent); color: #fff; text-decoration: none; }
-
-    /* Sidebar info */
-    .sidebar-card{ background: rgba(17,24,39,.8); border: 1px solid rgba(255,255,255,.08); border-radius: var(--radius); padding: 20px; position: sticky; top: 90px; }
-    .info-list{ list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 14px; }
-    .info-item{ display: flex; justify-content: space-between; font-size: 14px; border-bottom: 1px solid rgba(255,255,255,.05); padding-bottom: 10px; }
-    .info-item:last-child{ border-bottom: none; padding-bottom: 0; }
-    .info-label{ color: var(--text-dim); }
-    .info-val{ font-weight: 600; color: #fff; text-align: right; }
-
-    /* Footer */
-    footer{ margin-top: auto; padding: 40px 0; color: var(--text-dim); text-align: center; border-top: 1px solid rgba(255,255,255,.06); }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Code Mastery — Khóa đào tạo cho lập trình viên</title>
+<style>
+:root{
+  --ink:#1F1E1D; --ink2:#2B2927; --paper:#FFFFFF; --text:#2A2826;
+  --muted:#6E6862; --accent:#D97757; --accent-d:#B85C3F;
+  --tint:#FAF1EC; --tint2:#F4F3F1; --line:#E4DFDA;
+  --term:#242220; --term-txt:#E9E6E2; --term-grn:#8FD69B; --term-org:#E89B7D; --term-gry:#8A857F;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;color:var(--text);background:var(--paper);line-height:1.65}
+/* ---- layout ---- */
+.sidebar{position:fixed;top:0;left:0;bottom:0;width:250px;background:var(--ink);color:#fff;padding:28px 0;overflow-y:auto;z-index:10}
+.sidebar .brand{padding:0 22px 20px;border-bottom:1px solid var(--ink2);margin-bottom:14px}
+.sidebar .brand .kicker{color:var(--accent);font-size:11px;font-weight:700;letter-spacing:.12em}
+.sidebar .brand h1{font-family:Cambria,Georgia,serif;font-size:20px;line-height:1.25;margin-top:6px}
+.nav a{display:block;padding:11px 22px;color:#B9B3AC;text-decoration:none;font-size:14px;border-left:3px solid transparent}
+.nav a:hover{color:#fff;background:var(--ink2)}
+.nav a.active{color:#fff;background:var(--ink2);border-left-color:var(--accent);font-weight:600}
+.nav .group{padding:16px 22px 6px;font-size:10.5px;font-weight:700;letter-spacing:.12em;color:var(--term-gry)}
+main{margin-left:250px;padding:44px 48px 80px;max-width:1030px}
+.page{display:none}.page.active{display:block}
+/* ---- typography & blocks ---- */
+.kick{color:var(--accent-d);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+h2.title{font-family:Cambria,Georgia,serif;font-size:34px;margin:6px 0 6px}
+.lead{color:var(--muted);font-size:16px;margin-bottom:26px;max-width:760px}
+section{margin:38px 0}
+section h3{font-family:Cambria,Georgia,serif;font-size:23px;margin-bottom:4px}
+section h3 .no{color:var(--accent-d)}
+section .sub{color:var(--muted);font-size:14px;margin-bottom:14px}
+p{margin:10px 0;max-width:820px}
+ul.clean{list-style:none;margin:10px 0}
+ul.clean li{padding:5px 0 5px 22px;position:relative;max-width:820px}
+ul.clean li::before{content:"▪";color:var(--accent);position:absolute;left:2px}
+strong{color:var(--text)}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.chip{background:var(--ink);color:#fff;border-radius:999px;padding:6px 16px;font-size:12.5px;font-weight:600}
+.chip.orange{background:var(--accent)}
+/* ---- cards ---- */
+.grid{display:grid;gap:14px;margin:16px 0}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--tint2);border-radius:12px;padding:18px 20px}
+.card.tint{background:var(--tint)}
+.card h4{font-size:15.5px;margin-bottom:6px}
+.card h4.acc{color:var(--accent-d)}
+.card p,.card li{font-size:13.5px;color:var(--muted)}
+.callout{background:var(--tint);border-radius:12px;padding:14px 20px;margin:18px 0;font-size:14.5px}
+.callout b{color:var(--accent-d)}
+.stat{font-family:Cambria,Georgia,serif;font-size:34px;font-weight:700;color:var(--accent-d)}
+/* ---- steps ---- */
+.steps{counter-reset:st;margin:16px 0}
+.step{display:flex;gap:14px;margin:14px 0;max-width:820px}
+.step .n{counter-increment:st;flex:0 0 30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
+.step .n::before{content:counter(st)}
+.step h5{font-size:15px;margin-bottom:2px}
+.step p{font-size:13.5px;color:var(--muted);margin:0}
+/* ---- terminal ---- */
+.term{background:var(--term);border-radius:10px;padding:14px 18px 16px;margin:16px 0;max-width:820px;overflow-x:auto}
+.term .bar{display:flex;gap:6px;align-items:center;margin-bottom:10px}
+.term .dot{width:10px;height:10px;border-radius:50%}
+.term .bar span.t{color:var(--term-gry);font-size:11.5px;margin-left:8px;font-family:Consolas,Menlo,monospace}
+.term pre{font-family:Consolas,Menlo,'Courier New',monospace;font-size:13px;color:var(--term-txt);line-height:1.55;white-space:pre}
+.term .g{color:var(--term-grn)} .term .o{color:var(--term-org)} .term .c{color:var(--term-gry)}
+/* ---- table ---- */
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:13.5px}
+th{background:var(--ink);color:#fff;text-align:left;padding:10px 14px;font-size:12px;letter-spacing:.05em}
+td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:nth-child(even) td{background:var(--tint2)}
+td.m{color:var(--accent-d);font-weight:700;white-space:nowrap}
+/* ---- takeaway dark ---- */
+.dark{background:var(--ink);border-radius:14px;padding:26px 28px;color:#fff;margin:26px 0}
+.dark h3{color:#fff;font-family:Cambria,Georgia,serif;font-size:22px;margin-bottom:14px}
+.dark .tk{display:flex;gap:14px;margin:12px 0}
+.dark .tk .n{flex:0 0 28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+.dark .tk h5{font-size:15px;color:#fff}
+.dark .tk p{font-size:13px;color:#B9B3AC;margin:2px 0 0}
+.dark .next{margin-top:16px;font-size:14px;color:#B9B3AC}
+.dark .next b{color:var(--accent)}
+/* ---- misc ---- */
+.hero{background:var(--ink);border-radius:16px;color:#fff;padding:44px 42px;margin-bottom:34px}
+.hero .kick{color:var(--accent)}
+.hero h2{font-family:Cambria,Georgia,serif;font-size:42px;line-height:1.15;margin:10px 0 12px}
+.hero p{color:#B9B3AC;font-size:16.5px;max-width:640px}
+.agenda{border-radius:12px;padding:18px 22px;margin:12px 0}
+.agenda .time{display:inline-block;background:var(--ink);color:#fff;border-radius:999px;padding:4px 14px;font-size:12px;font-weight:700;margin-bottom:8px}
+.agenda.lab .time{background:var(--accent)}
+.agenda h4{font-size:16px;margin-bottom:6px}
+footer{margin-left:250px;padding:26px 48px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
+@media(max-width:860px){
+  .sidebar{position:static;width:100%;bottom:auto;padding:16px 0}
+  main,footer{margin-left:0;padding:26px 20px}
+  .hero{padding:30px 24px}.hero h2{font-size:30px}
+}
+</style>
 </head>
 <body>
-  <!-- ============ HEADER ============ -->
-  <header>
-    <div class="container">
-      <nav>
-        <a href="../index.html" class="brand">
-          <div class="brand-logo" aria-hidden="true">⚡</div>
-          <span>ThS. Cao Thanh Phú</span>
-        </a>
-        <div class="nav-links">
-          <a href="../index.html#about">Giới thiệu</a>
-          <a href="../index.html#expertise">Chuyên môn</a>
-          <a href="../index.html#work">Dự án & Nội dung</a>
-          <a href="../courses.html" class="active">Bài giảng</a>
-          <a href="../index.html#contact">Liên hệ</a>
-        </div>
-        <a class="cta" href="../index.html#contact" aria-label="Liên hệ">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M21 8v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8" stroke="#fff" stroke-width="1.6"/><path d="m3 8 7.15 4.77a2 2 0 0 0 2.2 0L19.5 8" stroke="#fff" stroke-width="1.6"/></svg>
-          Kết nối
-        </a>
-      </nav>
+<aside class="sidebar">
+  <div class="brand">
+    <a href="../courses.html" style="color:#B9B3AC;font-size:12px;text-decoration:none;display:inline-block;margin-bottom:8px;">← Danh sách môn học</a>
+    <div class="kicker">KHÓA ĐÀO TẠO</div>
+    <h1>Claude Code Mastery</h1>
+  </div>
+  <nav class="nav">
+    <a href="#home" data-page="home" class="active">Tổng quan khóa học</a>
+    <a href="#taskflow" data-page="taskflow">Dự án TaskFlow</a>
+    <div class="group">4 BUỔI WORKSHOP</div>
+    <a href="#w1" data-page="w1">Buổi 1 — Nền tảng Agentic</a>
+    <a href="#w2" data-page="w2">Buổi 2 — Context &amp; Memory</a>
+    <a href="#w3" data-page="w3">Buổi 3 — Mở rộng hệ thống</a>
+    <a href="#w4" data-page="w4">Buổi 4 — Harness Engineering</a>
+  </nav>
+</aside>
+<main>
+<!-- ================= HOME ================= -->
+<div class="page active" id="pg-home">
+  <div class="hero">
+    <div class="kick">CLAUDE CODE MASTERY FOR DEVELOPERS</div>
+    <h2>Làm chủ AI Agent<br>trong công việc lập trình</h2>
+    <p>Khóa workshop 4 buổi × 2 giờ: từ tư duy Agentic Coding, quản lý context, mở rộng hệ thống, đến xây guardrails chuẩn enterprise — 75% thời lượng là thực hành trực tiếp.</p>
+    <div class="chips" style="margin-top:18px">
+      <span class="chip orange">4 buổi × 2.0 giờ</span>
+      <span class="chip">0.5h lý thuyết + 1.5h lab mỗi buổi</span>
+      <span class="chip">Thực hành trên dự án thật</span>
     </div>
-  </header>
+  </div>
 
-  <!-- ============ MAIN CONTENT ============ -->
-  <main class="container">
-    <!-- Breadcrumb -->
-    <nav class="breadcrumb">
-      <a href="../index.html">Trang chủ</a>
-      <span>/</span>
-      <a href="../courses.html">Bài giảng</a>
-      <span>/</span>
-      <span>Claude Code Mastery</span>
-    </nav>
-
-    <!-- Hero Header -->
-    <section class="course-hero">
-      <div class="course-badge-group">
-        <span class="badge">⚡ AI Agentic Coding</span>
-        <span class="badge badge-cyan">Advanced Developers</span>
-      </div>
-      <h1>Môn Học: Claude Code Mastery for Developers</h1>
-      <p style="color: var(--text-dim); max-width: 760px; font-size: 16px; line-height: 1.6; margin: 0;">
-        Làm chủ AI-assisted coding cùng Claude Code, thiết kế quy trình Agentic Workflows, tùy biến Agent Skills & Rules và gia tăng 500% hiệu suất lập trình phần mềm.
-      </p>
-      <div class="course-meta-bar">
-        <div class="meta-item">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          <span>Thời lượng: 8 Tuần (30 Tiết)</span>
-        </div>
-        <div class="meta-item">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-          <span>Giảng viên: ThS. Cao Thanh Phú</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- Course Layout Body -->
-    <div class="course-layout">
-      <!-- Main Left Column -->
-      <div>
-        <!-- Section: Objectives -->
-        <section class="section-block">
-          <h2 class="block-title">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-            Mục Tiêu Khóa Học
-          </h2>
-          <div class="card-box">
-            <ul class="objectives-list">
-              <li>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                <span>Sử dụng thành thạo Claude Code CLI trong môi trường terminal và VS Code.</span>
-              </li>
-              <li>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                <span>Viết Prompt Engineering nâng cao & quản lý ngữ cảnh (Context Window) tối ưu.</span>
-              </li>
-              <li>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                <span>Tùy biến Custom Skills, Agent Rules và tích hợp MCP Tooling vào quy trình làm việc.</span>
-              </li>
-              <li>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                <span>Tự động hóa Test-Driven Development (TDD), Debugging và Refactoring mã nguồn.</span>
-              </li>
-            </ul>
-          </div>
-        </section>
-
-        <!-- Section: Curriculum Accordion -->
-        <section class="section-block">
-          <h2 class="block-title">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-            Nội Dung Chi Tiết (6 Module)
-          </h2>
-
-          <div class="accordion">
-            <!-- Module 1 -->
-            <div class="acc-item open">
-              <div class="acc-header" onclick="toggleAcc(this)">
-                <div class="acc-title">
-                  <span class="acc-num">01</span>
-                  <span>Module 1: Tổng quan AI-Assisted Coding & Claude Code CLI</span>
-                </div>
-                <svg class="acc-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-              </div>
-              <div class="acc-body">
-                <p>Khái niệm AI Pair Programming, tư duy Agentic Coding, cài đặt và thiết lập Claude Code CLI trên Windows/macOS.</p>
-                <div class="lesson-resources">
-                  <a href="#" class="res-pill">📄 Slide Module 1 (PDF)</a>
-                  <a href="#" class="res-pill">💻 CLI Quickstart Guide</a>
-                </div>
-              </div>
-            </div>
-
-            <!-- Module 2 -->
-            <div class="acc-item">
-              <div class="acc-header" onclick="toggleAcc(this)">
-                <div class="acc-title">
-                  <span class="acc-num">02</span>
-                  <span>Module 2: Prompt Engineering & Quản lý Context Window</span>
-                </div>
-                <svg class="acc-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-              </div>
-              <div class="acc-body">
-                <p>Kỹ thuật cấu trúc Prompt chuyên sâu cho Code, chiến lược chia nhỏ nhiệm vụ và tối ưu bộ nhớ ngữ cảnh của AI Model.</p>
-                <div class="lesson-resources">
-                  <a href="#" class="res-pill">📄 Slide Module 2 (PDF)</a>
-                  <a href="#" class="res-pill">📝 CheatSheet Prompts cho Dev</a>
-                </div>
-              </div>
-            </div>
-
-            <!-- Module 3 -->
-            <div class="acc-item">
-              <div class="acc-header" onclick="toggleAcc(this)">
-                <div class="acc-title">
-                  <span class="acc-num">03</span>
-                  <span>Module 3: Custom Skills, Rules & Workspace Context</span>
-                </div>
-                <svg class="acc-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-              </div>
-              <div class="acc-body">
-                <p>Tạo các Custom Skills định dạng `SKILL.md`, thiết lập `AGENTS.md` rules cho dự án và kết nối các MCP (Model Context Protocol) Servers.</p>
-                <div class="lesson-resources">
-                  <a href="#" class="res-pill">📄 Slide Module 3 (PDF)</a>
-                  <a href="#" class="res-pill">🛠️ Skill Template Repository</a>
-                </div>
-              </div>
-            </div>
-
-            <!-- Module 4 -->
-            <div class="acc-item">
-              <div class="acc-header" onclick="toggleAcc(this)">
-                <div class="acc-title">
-                  <span class="acc-num">04</span>
-                  <span>Module 4: Agentic Workflows & Multi-Agent Collaboration</span>
-                </div>
-                <svg class="acc-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-              </div>
-              <div class="acc-body">
-                <p>Xây dựng luồng thực thi tự động với Subagents, phân chia công việc tự động từ thiết kế đến triển khai và kiểm thử.</p>
-                <div class="lesson-resources">
-                  <a href="#" class="res-pill">📄 Slide Module 4 (PDF)</a>
-                  <a href="#" class="res-pill">📓 Agent Workflow Examples</a>
-                </div>
-              </div>
-            </div>
-
-            <!-- Module 5 -->
-            <div class="acc-item">
-              <div class="acc-header" onclick="toggleAcc(this)">
-                <div class="acc-title">
-                  <span class="acc-num">05</span>
-                  <span>Module 5: Automated TDD & Systematic Debugging</span>
-                </div>
-                <svg class="acc-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-              </div>
-              <div class="acc-body">
-                <p>Quy trình kiểm thử tự động (TDD), đọc log lỗi thông minh, truy vết stack traces và tự động sinh bản vá mã nguồn an toàn.</p>
-                <div class="lesson-resources">
-                  <a href="#" class="res-pill">📄 Slide Module 5 (PDF)</a>
-                  <a href="#" class="res-pill">🧪 Lab Debugging Challenge</a>
-                </div>
-              </div>
-            </div>
-
-            <!-- Module 6 -->
-            <div class="acc-item">
-              <div class="acc-header" onclick="toggleAcc(this)">
-                <div class="acc-title">
-                  <span class="acc-num">06</span>
-                  <span>Module 6: Capstone Project & Production Integration</span>
-                </div>
-                <svg class="acc-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-              </div>
-              <div class="acc-body">
-                <p>Thực hiện đồ án tốt nghiệp: Xây dựng một ứng dụng hoàn chỉnh từ con số 0 với Claude Code, đóng gói và đưa lên môi trường Production.</p>
-                <div class="lesson-resources">
-                  <a href="#" class="res-pill">📋 Đề Bài Capstone Project</a>
-                  <a href="#" class="res-pill">🚀 Production Checklist</a>
-                </div>
-              </div>
-            </div>
-
-          </div>
-        </section>
-      </div>
-
-      <!-- Right Sidebar Column -->
-      <aside>
-        <div class="sidebar-card">
-          <h3 style="font-size: 16px; font-weight: 700; margin: 0 0 16px; color: #fff;">Thông Tin Khoá Học</h3>
-          <ul class="info-list">
-            <li class="info-item">
-              <span class="info-label">Mã môn học</span>
-              <span class="info-val">CLD201</span>
-            </li>
-            <li class="info-item">
-              <span class="info-label">Số tín chỉ</span>
-              <span class="info-val">2 Tín chỉ</span>
-            </li>
-            <li class="info-item">
-              <span class="info-label">Hình thức học</span>
-              <span class="info-val">Online / Hands-on</span>
-            </li>
-            <li class="info-item">
-              <span class="info-label">Ngôn ngữ</span>
-              <span class="info-val">Tiếng Việt</span>
-            </li>
-            <li class="info-item">
-              <span class="info-label">Yêu cầu</span>
-              <span class="info-val">Biết lập trình cơ bản</span>
-            </li>
-          </ul>
-
-          <div style="margin-top: 20px; border-top: 1px solid rgba(255,255,255,.08); padding-top: 16px;">
-            <a href="../courses.html" style="display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 10px; border-radius: 10px; background: rgba(255,255,255,.06); color: var(--text); font-weight: 600; font-size: 14px;">
-              ← Quay lại danh sách môn
-            </a>
-          </div>
-        </div>
-      </aside>
+  <section>
+    <div class="kick">Mục tiêu</div>
+    <h3>Sau khóa học, bạn sẽ làm chủ</h3>
+    <div class="grid g2">
+      <div class="card"><h4 class="acc">1. Tư duy Agentic Coding</h4><p>Hiểu cách tương tác và điều khiển một AI Agent có khả năng tự gọi công cụ và chạy vòng lặp sửa mã nguồn — chuyển từ người gõ code sang vai trò Kiến trúc sư / PM.</p></div>
+      <div class="card"><h4 class="acc">2. Quản lý Context hiệu quả</h4><p>Làm chủ kỹ thuật điều tiết token, context window và cấu hình bộ nhớ bền vững qua CLAUDE.md.</p></div>
+      <div class="card"><h4 class="acc">3. Mở rộng năng lực hệ thống</h4><p>Áp dụng đúng 6 cơ chế mở rộng (Skill, Subagent, MCP, Hook, Custom Command, Plugin) bằng Ma trận quyết định.</p></div>
+      <div class="card"><h4 class="acc">4. Tích hợp thực tế &amp; Guardrails</h4><p>Tự xây kịch bản tự động hóa, kết nối API ngoài, và thiết kế quy trình tất định ép chất lượng code theo nguyên lý Harness Engineering.</p></div>
     </div>
-  </main>
+  </section>
 
-  <!-- ============ FOOTER ============ -->
-  <footer>
-    <div class="container">
-      <p>© 2026 ThS. Cao Thanh Phú. Tất cả quyền được bảo lưu.</p>
+  <section>
+    <div class="kick">Lộ trình</div>
+    <h3>Hành trình 4 buổi</h3>
+    <div class="grid g2">
+      <div class="card"><h4><span class="stat">B1</span> · Nền tảng Agentic Coding</h4><p>Cài đặt môi trường, hiểu Vòng lặp Agentic (Context → Act → Verify), và tận mắt xem agent tự sửa bug thật. <em>Bạn học cách <strong>chỉ huy</strong> một agent.</em></p></div>
+      <div class="card"><h4><span class="stat">B2</span> · Context &amp; Memory</h4><p>Chống phình context window, 3 lệnh /context /compact /clear, chọn lọc bằng @ và viết CLAUDE.md. <em>Bạn học cách <strong>nuôi</strong> agent.</em></p></div>
+      <div class="card"><h4><span class="stat">B3</span> · Mở rộng hệ thống</h4><p>6 cơ chế mở rộng và Ma trận quyết định; tự tay xây Skill, Custom Command và giao việc cho Subagent. <em>Bạn học cách <strong>mở rộng</strong> agent.</em></p></div>
+      <div class="card"><h4><span class="stat">B4</span> · Harness Engineering</h4><p>Nguyên tắc Ratchet, kiến trúc guardrail 4 lớp, hook tất định và vòng review tự động. <em>Bạn học cách <strong>tin</strong> agent.</em></p></div>
     </div>
-  </footer>
+  </section>
 
-  <script>
-    function toggleAcc(header) {
-      const item = header.parentElement;
-      item.classList.toggle('open');
-    }
-  </script>
+  <section>
+    <div class="kick">Giảng viên</div>
+    <h3>Cao Thành Phú</h3>
+    <p><strong>Subject Matter Expert — TMA Solutions</strong> · M.Sc. Computer Science</p>
+    <div class="grid g3" style="max-width:900px">
+      <div class="card"><span class="stat">20+</span><p>năm phát triển phần mềm</p></div>
+      <div class="card"><span class="stat">17+</span><p>năm senior full-stack .NET &amp; SQL Server</p></div>
+      <div class="card"><span class="stat">15+</span><p>năm quản lý dự án &amp; phân tích nghiệp vụ</p></div>
+    </div>
+    <ul class="clean">
+      <li><strong>Core stack:</strong> C#, ASP.NET Core, Entity Framework, LINQ, RESTful APIs, Microservices, SQL Server</li>
+      <li><strong>Domain:</strong> 12+ năm hệ thống sàn giao dịch Vàng &amp; FX (FinTech) · 5+ năm lập trình Blockchain</li>
+      <li><strong>Chứng chỉ:</strong> IBM AI Engineering Specialization (Coursera / IBM)</li>
+      <li><strong>Liên hệ:</strong> linkedin.com/in/ctphu · caothanhphu@gmail.com</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="kick">Chuẩn bị</div>
+    <h3>Trước khi vào Buổi 1</h3>
+    <ul class="clean">
+      <li>Laptop cài <strong>Node.js 18+</strong> (kiểm tra bằng <code>node --version</code>)</li>
+      <li>Tài khoản Anthropic để đăng nhập Claude Code ở lần chạy đầu</li>
+      <li>Nhận repo thực hành <strong>TaskFlow</strong> từ giảng viên (zip hoặc git clone) — xem trang "Dự án TaskFlow"</li>
+      <li>Chạy thử <code>npm install</code> và <code>npm test</code> trong repo: thấy <strong>3 test fail là ĐÚNG</strong> (bug cài sẵn cho bài học)</li>
+    </ul>
+  </section>
+</div>
+
+<!-- ================= TASKFLOW ================= -->
+<div class="page" id="pg-taskflow">
+  <div class="kick">Dự án thực hành xuyên suốt</div>
+  <h2 class="title">TaskFlow — một repo cho cả 4 buổi</h2>
+  <p class="lead">REST API quản lý công việc nhóm: Node.js + Express, test Jest, ESLint, SQLite. Đủ lớn để làm phình context window (~40 file), đủ nhỏ để hiểu trong 10 phút. Mọi bài lab đều chạy trên repo này để kỹ năng tích lũy dần.</p>
+
+  <div class="term"><div class="bar"><span class="dot" style="background:#E06C60"></span><span class="dot" style="background:#E8C25A"></span><span class="dot" style="background:#8FD69B"></span><span class="t">taskflow — cấu trúc repo</span></div>
+<pre><span class="o">taskflow/</span>
+├─ src/routes/     tasks · users · reports
+├─ src/services/   stats, reports, notifications...
+├─ src/db/         SQLite (tasks.db) + migrations
+<span class="o">├─ src/generated/  ⚠ cấm sửa tay — chỉ regenerate</span>
+├─ tests/          Jest (coverage chưa đủ) + fixtures
+├─ scripts/        build · seed · codegen
+└─ package.json    npm test · npm run lint · npm run build
+
+<span class="c"># git: tag v1.0, v1.1 + các PR đã merge</span></pre></div>
+
+  <section>
+    <h3>Lỗi cài sẵn — mỗi buổi một "hiện trường"</h3>
+    <div class="grid g2">
+      <div class="card"><h4 class="acc">Buổi 1 — Debug</h4><p>Bug off-by-one và chia mảng rỗng trong <code>src/services/stats.js</code>. Bug thứ hai bị bug thứ nhất che khuất — ép agent chạy 2 vòng lặp sửa.</p></div>
+      <div class="card"><h4 class="acc">Buổi 2 — Context</h4><p>Fixture ~2MB và log dài trong <code>tests/fixtures/</code> — để agent tự quét sẽ ngốn token khủng khiếp.</p></div>
+      <div class="card"><h4 class="acc">Buổi 3 — Extensions</h4><p>Lịch sử commit lộn xộn giữa v1.0 → v1.1 ("wip", "fix", "typo", 2 merge PR) — nguyên liệu cho skill release-notes.</p></div>
+      <div class="card"><h4 class="acc">Buổi 4 — Guardrails</h4><p>2 lệnh <code>console.log</code> vi phạm lint + SQL nối chuỗi trong <code>reports service</code> — ESLint cho qua nhưng Reviewer phải bắt.</p></div>
+    </div>
+    <div class="callout"><b>Vòng cung khóa học:</b> B1 debug repo → B2 viết CLAUDE.md cho nó → B3 mở rộng nó → B4 gắn guardrails. Kết khóa, bạn mang về một repo tham chiếu đã "trang bị harness" đầy đủ để copy sang dự án thật.</div>
+  </section>
+</div>
+<!-- ================= WORKSHOP 1 ================= -->
+<div class="page" id="pg-w1">
+  <div class="kick">Buổi 1 / 4 · 2.0 giờ</div>
+  <h2 class="title">Nền tảng Agentic Coding</h2>
+  <p class="lead">Cài đặt môi trường thực chiến, tương tác với Vòng lặp Agentic, và học cách dẫn dắt AI.</p>
+
+  <div class="agenda card"><span class="time">0.0h – 0.5h</span><h4>Lý thuyết &amp; luồng tương tác</h4>
+    <ul class="clean"><li>Tư duy Agentic: Autocomplete vs Agent tự trị; vai trò Kiến trúc sư/PM</li><li>Vòng lặp Agentic: Chọn ngữ cảnh → Tự thực thi → Kiểm chứng</li><li>Thuật ngữ: Token, Context Window, Hallucination, Prompt</li><li>Mô hình tương tác: USER ↔ Claude Code (CLI) ↔ LLM ↔ System Tools</li></ul></div>
+  <div class="agenda card tint lab"><span class="time">0.5h – 2.0h</span><h4>Lab thực hành</h4>
+    <ul class="clean"><li><strong>Lab 1.1</strong> — Cài đặt Claude Code CLI trong TaskFlow</li><li><strong>Lab 1.2</strong> — Debug qua Vòng lặp Agentic, kiểm toán từng bước của agent</li></ul></div>
+
+  <section><h3><span class="no">1.</span> Autocomplete vs Agent tự trị</h3>
+    <div class="grid g2">
+      <div class="card"><h4>Autocomplete (kiểu Copilot)</h4><ul class="clean"><li>Gợi ý dòng tiếp theo khi bạn gõ — bạn vẫn cầm lái từng phím</li><li>Phạm vi: 1 file, tại vị trí con trỏ</li><li>Không thực thi được: không chạy test, không đọc file khác</li><li>Bạn tự kiểm chứng mọi thứ</li></ul></div>
+      <div class="card tint"><h4 class="acc">Agent tự trị (Claude Code)</h4><ul class="clean"><li>Nhận <strong>mục tiêu</strong>, không phải vị trí con trỏ</li><li>Tự đọc file, chạy lệnh, sửa code trên cả repo</li><li>Tự chạy test, đọc lỗi, thử lại</li><li>Bạn review <strong>kết quả</strong>, không phải từng phím</li></ul></div>
+    </div>
+    <div class="callout"><b>Bước chuyển cốt lõi:</b> bạn ngừng gõ phần lớn code và bắt đầu chỉ đạo một agent tự viết, tự chạy, tự sửa. Ví dụ đời thường: autocomplete như bàn phím đoán từ khi nhắn tin; agent như trợ lý được nhắn "đặt bàn 7h cho 4 người" — tự tìm quán, tự gọi, chỉ báo kết quả.</div>
+  </section>
+
+  <section><h3><span class="no">2.</span> Vai trò mới: Kiến trúc sư / PM</h3>
+    <p>Agent giống một junior dev cực nhanh, kiến thức bách khoa nhưng <strong>không biết gì về dự án của bạn</strong>. Làm việc với nó bằng chu trình:</p>
+    <div class="grid g3">
+      <div class="card"><h4 class="acc">1 · Specify</h4><p>Mô tả mục tiêu, ràng buộc, tiêu chí hoàn thành. Đề bài mơ hồ vào = kết quả mơ hồ ra.</p></div>
+      <div class="card"><h4 class="acc">2 · Delegate</h4><p>Giao việc. Để agent tự chọn file cần đọc, lệnh cần chạy, chỗ cần sửa.</p></div>
+      <div class="card"><h4 class="acc">3 · Review</h4><p>Soát diff và các bước đã làm. Duyệt, nắn hướng, hoặc rollback.</p></div>
+    </div>
+    <div class="callout"><b>Vẫn thuộc về bạn:</b> quyết định kiến trúc, gu code, phán đoán bảo mật, và trách nhiệm với sản phẩm. Agent tăng tốc thực thi — nó không sở hữu kết quả.</div>
+  </section>
+
+  <section><h3><span class="no">3.</span> Vòng lặp Agentic — mô hình quan trọng nhất khóa học</h3>
+    <div class="grid g3">
+      <div class="card"><h4 class="acc">1. Context Selection</h4><p>Agent tự quyết định cần xem gì: đọc file, grep codebase, xem config và output test.</p></div>
+      <div class="card"><h4 class="acc">2. Execute Actions</h4><p>Tự sửa file, chạy lệnh shell, cài dependency, chạy test suite.</p></div>
+      <div class="card"><h4 class="acc">3. Verify Results</h4><p>Đối chiếu với mục tiêu: test, lint, thông báo lỗi. Chưa xong → quay lại bước 1 với những gì đã học được.</p></div>
+    </div>
+    <div class="callout"><b>Vì sao quan trọng:</b> vòng lặp là lý do agent tự sửa sai. Việc của bạn là làm mỗi pha dễ dàng: ngữ cảnh dễ tìm (B2), lệnh chạy được (B3), kết quả kiểm chứng được (B4).</div>
+  </section>
+
+  <section><h3><span class="no">4.</span> Bốn thuật ngữ cốt lõi</h3>
+    <div class="grid g2">
+      <div class="card"><h4 class="acc">Token</h4><p>Đơn vị LLM đọc/ghi — ~3/4 từ tiếng Anh. Bạn trả phí và bị giới hạn theo token. File 500 dòng ≈ 6–8K token.</p></div>
+      <div class="card"><h4 class="acc">Context Window</h4><p>Bộ nhớ làm việc của model mỗi phiên (~200K token). Prompt, file đã đọc, output tool — tất cả phải nằm vừa trong đó.</p></div>
+      <div class="card"><h4 class="acc">Hallucination</h4><p>Output tự tin nhưng sai: API không tồn tại, đường dẫn không có. Agent giảm ảo giác nhờ chạy code thật và đọc lỗi thật — nhưng không bao giờ hết hẳn.</p></div>
+      <div class="card"><h4 class="acc">Prompt</h4><p>Mọi thứ gửi cho model: chỉ thị của bạn + ngữ cảnh được nạp + quy tắc bền vững (CLAUDE.md — học ở Buổi 2). Prompt tốt = ít vòng lặp hơn.</p></div>
+    </div>
+  </section>
+
+  <section><h3><span class="no">5.</span> Mô hình tương tác: ai nói chuyện với ai</h3>
+    <p><strong>USER</strong> (mục tiêu, phê duyệt) ↔ <strong>Claude Code CLI</strong> (bộ khung: phiên làm việc, quyền hạn, lắp ráp context) ↔ <strong>LLM</strong> (bộ não: lập kế hoạch, viết code, đọc lỗi) ↔ <strong>System Tools</strong> (file system, shell, git, test runner).</p>
+    <div class="callout"><b>CLI là lớp an toàn:</b> LLM không bao giờ chạm trực tiếp vào máy bạn. Claude Code trung gian hóa mọi lần sửa file và chạy lệnh — mặc định hỏi quyền bạn trước. Đây chính là chỗ hook và guardrails cắm vào (Buổi 4).</div>
+  </section>
+
+  <section><h3>🧪 Lab 1.1 — Cài đặt Claude Code CLI <span class="sub">(~30 phút)</span></h3>
+    <div class="steps">
+      <div class="step"><span class="n"></span><div><h5>Cài CLI</h5><p>Cần Node.js 18+. Kiểm tra bằng <code>node --version</code> trước.</p></div></div>
+      <div class="step"><span class="n"></span><div><h5>Đăng nhập</h5><p>Lần chạy đầu sẽ mở trình duyệt đăng nhập tài khoản Anthropic.</p></div></div>
+      <div class="step"><span class="n"></span><div><h5>Khởi tạo trong TaskFlow</h5><p>cd vào repo khóa học, chạy claude, gõ /init để sinh CLAUDE.md khởi đầu.</p></div></div>
+      <div class="step"><span class="n"></span><div><h5>Thử cơ bản</h5><p>Hỏi TaskFlow làm gì; quan sát agent chọn đọc những file nào.</p></div></div>
+    </div>
+    <div class="term"><div class="bar"><span class="dot" style="background:#E06C60"></span><span class="dot" style="background:#E8C25A"></span><span class="dot" style="background:#8FD69B"></span><span class="t">lab-1.1 — setup</span></div>
+<pre><span class="g">$</span> npm install -g @anthropic-ai/claude-code
+<span class="g">$</span> cd taskflow
+<span class="g">$</span> claude
+<span class="c">Welcome to Claude Code!</span>
+
+&gt; /init
+<span class="g">✓ Created CLAUDE.md</span>
+
+&gt; what does this repo do?
+<span class="o">● Reading package.json, src/routes/ ...</span></pre></div>
+    <div class="callout"><b>Checkpoint:</b> mọi người có phiên chạy được và CLAUDE.md được sinh ra trước khi sang Lab 1.2.</div>
+  </section>
+
+  <section><h3>🧪 Lab 1.2 — Debug qua Vòng lặp Agentic <span class="sub">(~45 phút)</span></h3>
+    <p>TaskFlow có sẵn bug cài đặt. Hãy để agent tìm và sửa trong lúc bạn quan sát từng pha của vòng lặp.</p>
+    <div class="term"><div class="bar"><span class="dot" style="background:#E06C60"></span><span class="dot" style="background:#E8C25A"></span><span class="dot" style="background:#8FD69B"></span><span class="t">src/services/stats.js — bug cài sẵn</span></div>
+<pre><span class="c">// src/services/stats.js</span>
+function avgPerUser(tasks, users) {
+  let sum = 0;
+  for (let i = 0; i &lt;= tasks.length; i++)  <span class="o">// ← off-by-one</span>
+    sum += tasks[i].points;
+  return sum / users.length;               <span class="o">// ← users=[] → NaN</span>
+}
+
+<span class="g">$</span> npm test
+<span class="o">✗ stats.avgPerUser — 2 failing</span></pre></div>
+    <div class="steps">
+      <div class="step"><span class="n"></span><div><h5>Chạy test suite</h5><p>npm test trong TaskFlow — ghi nhận 2 test fail trong stats.</p></div></div>
+      <div class="step"><span class="n"></span><div><h5>Đưa prompt cho agent</h5><p>"Run the tests and fix whatever is broken."</p></div></div>
+      <div class="step"><span class="n"></span><div><h5>Đừng ngắt lời</h5><p>Để nó tự đọc, tự sửa, tự chạy lại test.</p></div></div>
+      <div class="step"><span class="n"></span><div><h5>Quan sát vòng lặp</h5><p>Ánh xạ mỗi hành động vào Context → Act → Verify. Chú ý: bug NaN chỉ lộ ra SAU khi bug off-by-one được sửa — agent buộc phải lặp vòng 2.</p></div></div>
+    </div>
+    <div class="callout"><b>Prompt mẫu:</b> <code>"npm test is failing in TaskFlow. Find the cause, fix src/services/stats.js, and re-run the tests until green. Explain each fix."</code></div>
+    <h4 style="margin-top:20px">Phiếu quan sát (điền trong lúc agent chạy)</h4>
+    <div class="grid g3">
+      <div class="card"><h4 class="acc">CONTEXT SELECTION</h4><ul class="clean"><li>Nó mở file nào trước — vì sao?</li><li>Có chạy test trước khi sửa không?</li><li>Có đọc lại gì sau khi sửa không?</li></ul></div>
+      <div class="card"><h4 class="acc">EXECUTE ACTIONS</h4><ul class="clean"><li>Mỗi vòng lặp sửa mấy chỗ?</li><li>Nó chạy những lệnh shell nào?</li><li>Có xin phép trước khi chạy không?</li></ul></div>
+      <div class="card"><h4 class="acc">VERIFY RESULTS</h4><ul class="clean"><li>Có chạy lại test sau mỗi lần sửa?</li><li>Phản ứng thế nào với lần fail thứ hai?</li><li>Khi nào nó quyết định là xong?</li></ul></div>
+    </div>
+    <div class="callout"><b>Thảo luận nhóm:</b> Agent lãng phí bước nào? Nếu được cấp trước thông tin gì thì vòng lặp đã ngắn hơn? (Đáp án: đó chính là Buổi 2.)</div>
+  </section>
+
+  <section><h3>⭐ Nhiệm vụ mở rộng (nếu còn giờ — bỏ qua nếu thiếu thời gian)</h3>
+    <div class="grid g2">
+      <div class="card"><h4 class="acc">Lab 1.1</h4><ul class="clean"><li>Khám phá /help, /model, /permissions</li><li>Nhờ agent viết tổng quan kiến trúc ra docs/ARCHITECTURE.md rồi đối chiếu</li><li>Thử chế độ headless: <code>claude -p "..."</code> — nền tảng cho CI</li></ul></div>
+      <div class="card"><h4 class="acc">Lab 1.2</h4><ul class="clean"><li>Gieo bug tinh vi hơn (async race) và so số vòng lặp</li><li>Nhờ agent viết regression test + commit chuẩn Conventional Commits</li><li>Chạy lại với prompt "lập kế hoạch trước" và so sánh số bước</li></ul></div>
+    </div>
+  </section>
+
+  <div class="dark"><h3>Chốt buổi 1</h3>
+    <div class="tk"><span class="n">1</span><div><h5>Agent thực thi, autocomplete gợi ý</h5><p>Sức mạnh của Claude Code là vòng chạy–kiểm chứng, không phải sinh text.</p></div></div>
+    <div class="tk"><span class="n">2</span><div><h5>Bạn là Kiến trúc sư/PM</h5><p>Specify → Delegate → Review. Đề bài chính xác vào, chất lượng ra.</p></div></div>
+    <div class="tk"><span class="n">3</span><div><h5>Vòng lặp Agentic có 3 pha</h5><p>Context Selection → Execute Actions → Verify Results — lặp đến khi xong.</p></div></div>
+    <div class="tk"><span class="n">4</span><div><h5>CLI là bộ khung an toàn</h5><p>Trung gian hóa mọi lần sửa file và chạy lệnh — nền móng cho guardrails.</p></div></div>
+    <p class="next"><b>TIẾP →</b> Buổi 2: Quản lý Context &amp; Memory — nuôi vòng lặp hiệu quả.</p>
+  </div>
+</div>
+<!-- ================= WORKSHOP 2 ================= -->
+<div class="page" id="pg-w2">
+  <div class="kick">Buổi 2 / 4 · 2.0 giờ</div>
+  <h2 class="title">Quản lý Context &amp; Memory nâng cao</h2>
+  <p class="lead">Chống phình context window, cú pháp chọn lọc, và cấu hình bền vững. Câu thần chú của buổi: <strong>"Agent chỉ giỏi bằng đúng những gì đang nằm trong context window của nó ngay lúc này."</strong></p>
+
+  <div class="agenda card"><span class="time">0.0h – 0.5h</span><h4>Lý thuyết &amp; mô hình bộ nhớ</h4>
+    <ul class="clean"><li>Phân loại bộ nhớ: phiên ngắn hạn / dự án bền vững / theo nhiệm vụ</li><li>Quản lý context: token, /context /compact /clear, chọn lọc bằng @ và .gitignore</li><li>Quy tắc bền vững với CLAUDE.md</li></ul></div>
+  <div class="agenda card tint lab"><span class="time">0.5h – 2.0h</span><h4>Lab thực hành</h4>
+    <ul class="clean"><li><strong>Lab 2.1</strong> — Làm phình context có chủ đích, đo và tối ưu</li><li><strong>Lab 2.2</strong> — Viết CLAUDE.md chặt chẽ và kiểm chứng</li></ul></div>
+
+  <section><h3><span class="no">1.</span> Ba loại bộ nhớ</h3>
+    <div class="grid g3">
+      <div class="card"><h4 class="acc">Bộ nhớ phiên (ngắn hạn)</h4><p>Hội thoại đang diễn ra: prompt, file đã đọc, output lệnh. Phình theo từng lượt. Mất khi /clear hoặc đóng phiên. <em>Như giấy nháp trên bàn.</em></p></div>
+      <div class="card"><h4 class="acc">Bộ nhớ dự án (bền vững)</h4><p>File CLAUDE.md commit vào repo — quy tắc và thông tin dự án. Tự nạp đầu phiên, cả team dùng chung. <em>Như sổ tay quy trình của phòng.</em></p></div>
+      <div class="card"><h4 class="acc">Bộ nhớ nhiệm vụ (theo việc)</h4><p>Ngữ cảnh nạp cho đúng một việc: file @, log dán vào, plan file. Chính xác, dùng xong bỏ. <em>Như hồ sơ mượn cho một vụ việc.</em></p></div>
+    </div>
+    <div class="callout"><b>Quy tắc vàng:</b> điều gì bạn phải nhắc lại ở mọi phiên thì nó thuộc về CLAUDE.md, không thuộc về prompt.</div>
+  </section>
+
+  <section><h3><span class="no">2.</span> Vì sao context phình — và cái giá phải trả</h3>
+    <div class="grid g2">
+      <div class="card"><h4>Thứ ngốn token</h4><ul class="clean"><li>Mỗi file agent đọc — file 500 dòng ≈ 6–8K token</li><li>Output mỗi lệnh — log test dài, stack trace, diff</li><li>Mỗi lượt hội thoại — lịch sử được gửi lại mỗi request</li><li>"Context chết" — file của việc đã xong vẫn nằm đó</li></ul></div>
+      <div class="card tint"><h4 class="acc">Cái giá của sự phình</h4><ul class="clean"><li>Mất tập trung — chỉ dẫn quan trọng chìm trong nhiễu</li><li>Chậm hơn + đắt hơn — nhiều token xử lý mỗi lượt</li><li>Trần cứng — đụng giới hạn giữa task, đứt mạch</li></ul><p style="margin-top:10px"><span class="stat">~200K</span><br>token mỗi phiên — to, nhưng một monorepo còn to hơn. Hãy lập ngân sách.</p></div>
+    </div>
+    <div class="callout"><b>Insight:</b> context window là <strong>cache</strong>, không phải database — phải quản lý chủ động.</div>
+  </section>
+
+  <section><h3><span class="no">3.</span> Ba lệnh quản lý context</h3>
+    <table><tr><th style="width:130px">LỆNH</th><th style="width:170px">VAI TRÒ</th><th>DÙNG KHI NÀO</th></tr>
+      <tr><td class="m">/context</td><td><strong>Soi</strong> (cân sức khỏe)</td><td>Xem cái gì đang chiếm bao nhiêu token. Chạy mỗi khi phiên có vẻ ì ạch.</td></tr>
+      <tr><td class="m">/compact</td><td><strong>Tóm tắt rồi đi tiếp</strong> (dọn tủ)</td><td>Thay lịch sử dài bằng bản tóm gọn, giải phóng token mà giữ mạch. Dùng tại điểm dừng tự nhiên — xong một subtask.</td></tr>
+      <tr><td class="m">/clear</td><td><strong>Làm mới</strong> (chuyển nhà)</td><td>Xóa trắng giữa hai việc không liên quan. CLAUDE.md vẫn còn — đó là ý nghĩa của bộ nhớ bền vững.</td></tr>
+    </table>
+    <div class="callout"><b>Thói quen cần xây:</b> /context để chẩn đoán → /compact tại checkpoint → /clear giữa các task.</div>
+  </section>
+
+  <section><h3><span class="no">4.</span> Chọn lọc ngữ cảnh: chỉ đích danh, đừng đổ đống</h3>
+    <div class="grid g2">
+      <div class="card"><h4 class="acc">@ selector — đưa file VÀO</h4>
+        <div class="term" style="margin:10px 0 8px"><div class="bar"><span class="dot" style="background:#E06C60"></span><span class="dot" style="background:#E8C25A"></span><span class="dot" style="background:#8FD69B"></span><span class="t">@ selector</span></div>
+<pre>&gt; fix the validation bug in
+  <span class="g">@src/auth/login.ts</span> using the
+  rules in <span class="g">@docs/validation.md</span>
+<span class="c"># chỉ đúng 2 file này vào context</span></pre></div>
+        <p>Bạn biết điểm vào — hãy nói thẳng, đừng để agent tự mò.</p></div>
+      <div class="card"><h4 class="acc">.gitignore — chặn file RA</h4>
+        <div class="term" style="margin:10px 0 8px"><div class="bar"><span class="dot" style="background:#E06C60"></span><span class="dot" style="background:#E8C25A"></span><span class="dot" style="background:#8FD69B"></span><span class="t">.gitignore</span></div>
+<pre><span class="c"># bị loại khỏi tìm kiếm &amp; context</span>
+node_modules/
+dist/  build/  coverage/
+*.log  *.min.js
+<span class="o">.env  secrets/</span></pre></div>
+        <p>Loại .env không chỉ tiết kiệm token — <strong>secret không bao giờ lọt vào model</strong>.</p></div>
+    </div>
+  </section>
+
+  <section><h3><span class="no">5.</span> CLAUDE.md — "quân lệnh" của dự án</h3>
+    <ul class="clean">
+      <li><strong>Tự nạp</strong> đầu mỗi phiên trong repo</li>
+      <li><strong>Version cùng git</strong> — một bộ quy tắc cho cả team</li>
+      <li><strong>Phân cấp</strong> — global ~/.claude/CLAUDE.md, gốc repo, theo thư mục con</li>
+      <li><strong>Giữ ngắn</strong> — nó chiếm context ở mọi phiên; dòng nào 3 tháng không dùng, xóa</li>
+    </ul>
+    <div class="term"><div class="bar"><span class="dot" style="background:#E06C60"></span><span class="dot" style="background:#E8C25A"></span><span class="dot" style="background:#8FD69B"></span><span class="t">CLAUDE.md — ví dụ</span></div>
+<pre><span class="o"># CLAUDE.md</span>
+
+<span class="o">## Commands</span>
+- Build: npm run build
+- Test:  npm test -- --coverage
+- Lint:  npm run lint:fix
+
+<span class="o">## Conventions</span>
+- TypeScript strict; không dùng `any`
+- Test đặt cạnh source (*.test.ts)
+- DB access qua repository pattern
+
+<span class="o">## Never</span>
+- Không bao giờ sửa file trong /generated
+- Không bao giờ commit thẳng vào main</pre></div>
+    <div class="callout"><b>File đòn bẩy cao nhất khóa học:</b> Commands làm pha Verify tất định; Conventions chống trôi style; "Never" là guardrail sơ khai — Buổi 4 biến nó thành hook không thể lách.</div>
+  </section>
+
+  <section><h3>🧪 Lab 2.1 — Quản lý context phiên dài <span class="sub">(~40 phút)</span></h3>
+    <div class="steps">
+      <div class="step"><span class="n"></span><div><h5>Làm phình có chủ đích</h5><p>Trong TaskFlow: "summarize every module in src/". Nhìn agent đọc hết file này đến file khác — kể cả fixtures và log.</p></div></div>
+      <div class="step"><span class="n"></span><div><h5>Đo</h5><p>Chạy /context. Ghi tổng token và các "hộ tiêu thụ" lớn nhất. Chụp màn hình để so sánh.</p></div></div>
+      <div class="step"><span class="n"></span><div><h5>Compact</h5><p>/compact tại checkpoint. Chạy lại /context — so trước/sau.</p></div></div>
+      <div class="step"><span class="n"></span><div><h5>Rào file rác</h5><p>Thêm ignore cho build artifacts &amp; log; chạy lại khám phá và so chi phí token.</p></div></div>
+    </div>
+    <div class="term"><div class="bar"><span class="dot" style="background:#E06C60"></span><span class="dot" style="background:#E8C25A"></span><span class="dot" style="background:#8FD69B"></span><span class="t">lab-2.1 — đo &amp; compact (số liệu minh họa)</span></div>
+<pre>&gt; /context
+<span class="o">  Context: 148K / 200K tokens (74%)</span>
+<span class="c">  ▸ file reads ........ 92K</span>
+<span class="c">  ▸ command output ..... 31K</span>
+<span class="c">  ▸ conversation ....... 25K</span>
+
+&gt; /compact
+<span class="g">  ✓ Compacted: 148K → 24K tokens</span></pre></div>
+    <div class="callout"><b>Thảo luận:</b> compact xong thì MẤT gì? Hỏi agent về một chi tiết đầu phiên sau khi compact — đôi khi nó không còn nhớ. Compact là đánh đổi có kiểm soát.</div>
+  </section>
+
+  <section><h3>🧪 Lab 2.2 — Viết cẩm nang dự án bền vững <span class="sub">(~35 phút)</span></h3>
+    <div class="steps">
+      <div class="step"><span class="n"></span><div><h5>Viết CLAUDE.md chặt chẽ</h5><p>Lệnh build/test/lint chính xác của TaskFlow + 2 quy ước + 1 quy tắc "never" (ví dụ: không sửa src/generated).</p></div></div>
+      <div class="step"><span class="n"></span><div><h5>Phiên mới</h5><p>/clear (hoặc khởi động lại claude) để không gì còn sót lại ngoài file.</p></div></div>
+      <div class="step"><span class="n"></span><div><h5>Kiểm chứng tự nhận diện</h5><p>Chỉ nói: "run the test suite" — không gợi ý gì. Agent phải dùng ĐÚNG NGUYÊN VĂN lệnh của bạn.</p></div></div>
+      <div class="step"><span class="n"></span><div><h5>Thử phá quy tắc</h5><p>Yêu cầu một việc vi phạm quy tắc "never". Agent tuân thủ hay lý sự lách luật? Ghi lại — đó là câu chuyện mở màn Buổi 4.</p></div></div>
+    </div>
+    <div class="callout"><b>Thảo luận:</b> chỉ dẫn dẫn dắt nhưng không đảm bảo. Cái gì sẽ làm quy tắc "never" trở nên không thể phá? → Buổi 4: hooks.</div>
+  </section>
+
+  <section><h3>⭐ Nhiệm vụ mở rộng (nếu còn giờ)</h3>
+    <div class="grid g2">
+      <div class="card"><h4 class="acc">Lab 2.1</h4><ul class="clean"><li>Cùng một bug, sửa 2 cách: tự quét vs @-đích danh — lập bảng so sánh token</li><li>Ignore tests/fixtures/ và *.log rồi đo lại</li><li>Đẩy phiên vượt 70% và quan sát hành vi gần trần</li></ul></div>
+      <div class="card"><h4 class="acc">Lab 2.2</h4><ul class="clean"><li>CLAUDE.md cấp thư mục trong src/db/ ghi đè quy tắc gốc — kiểm chứng thứ tự ưu tiên</li><li>Dùng phím tắt # găm ghi nhớ giữa phiên</li><li>Đổi CLAUDE.md với bạn học và săn quy tắc mơ hồ</li></ul></div>
+    </div>
+  </section>
+
+  <div class="dark"><h3>Chốt buổi 2</h3>
+    <div class="tk"><span class="n">1</span><div><h5>Ba bộ nhớ, ba nhiệm vụ</h5><p>Phiên (tạm) · CLAUDE.md (bền vững) · nhiệm vụ (@-nạp). Đặt mỗi thông tin đúng chỗ.</p></div></div>
+    <div class="tk"><span class="n">2</span><div><h5>Context window là ngân sách</h5><p>Soi bằng /context, thu hồi bằng /compact, làm mới bằng /clear.</p></div></div>
+    <div class="tk"><span class="n">3</span><div><h5>Chỉ đích danh, đừng đổ đống</h5><p>@ kéo đúng file vào; ignore chặn rác và secret ra.</p></div></div>
+    <div class="tk"><span class="n">4</span><div><h5>CLAUDE.md là đòn bẩy của team</h5><p>Lệnh build/test/lint + quy ước, version trong git — mọi phiên khởi đầu thông minh.</p></div></div>
+    <p class="next"><b>TIẾP →</b> Buổi 3: Mở rộng Claude Code — Skill, Subagent, MCP và Ma trận quyết định.</p>
+  </div>
+</div>
+<!-- ================= WORKSHOP 3 ================= -->
+<div class="page" id="pg-w3">
+  <div class="kick">Buổi 3 / 4 · 2.0 giờ</div>
+  <h2 class="title">Mở rộng Claude Code &amp; tích hợp tùy chỉnh</h2>
+  <p class="lead">Hai buổi trước ta học <em>dùng</em> Claude Code; hôm nay nó trở thành công cụ <strong>của riêng bạn</strong> — với Skill, Subagent, Command và Ma trận quyết định.</p>
+
+  <div class="agenda card"><span class="time">0.0h – 0.5h</span><h4>Lý thuyết &amp; Ma trận quyết định</h4>
+    <ul class="clean"><li>6 cơ chế mở rộng: Skill, Subagent, MCP, Hook, Custom Command, Plugin</li><li>Kiến trúc Skill: SKILL.md (YAML metadata + hướng dẫn)</li><li>Subagent: thuê ngoài với context window cô lập</li><li>MCP &amp; Custom Command: nối API ngoài, tạo phím tắt</li></ul></div>
+  <div class="agenda card tint lab"><span class="time">0.5h – 2.0h</span><h4>Lab thực hành</h4>
+    <ul class="clean"><li><strong>Lab 3.1</strong> — Tạo Skill release-notes từ lịch sử git TaskFlow</li><li><strong>Lab 3.2</strong> — Custom Command + giao việc cho Subagent</li></ul></div>
+
+  <section><h3><span class="no">1.</span> Sáu cách mở rộng — câu thần chú</h3>
+    <p style="font-size:17px"><strong>"Skill dạy — Subagent gánh — MCP nối — Hook ép — Command tắt — Plugin gói."</strong></p>
+    <div class="grid g3">
+      <div class="card"><h4 class="acc">Skill</h4><p>Kiến thức đóng gói tái sử dụng — SKILL.md gồm hướng dẫn, script, tài nguyên; agent tự nạp khi cần. <em>Dạy nó CÁCH LÀM.</em></p></div>
+      <div class="card"><h4 class="acc">Subagent</h4><p>Agent phụ với context window cô lập riêng — chạy subtask rồi báo cáo về. <em>Giao việc.</em></p></div>
+      <div class="card"><h4 class="acc">MCP</h4><p>Model Context Protocol — server chuẩn nối công cụ &amp; API ngoài (Jira, DB, Slack). <em>Nối hệ thống.</em></p></div>
+      <div class="card"><h4 class="acc">Hook</h4><p>Lệnh shell tất định chạy theo sự kiện vòng đời. Không phải AI — đảm bảo thực thi. <em>Ép quy tắc.</em></p></div>
+      <div class="card"><h4 class="acc">Custom Command</h4><p>Phím tắt /lệnh mở rộng thành prompt mẫu có tham số. <em>Tiết kiệm gõ.</em></p></div>
+      <div class="card"><h4 class="acc">Plugin</h4><p>Gói phân phối: skills + commands + MCP + hooks — cài một lần đủ bộ. <em>Đóng gói giao cả cụm.</em></p></div>
+    </div>
+  </section>
+
+  <section><h3><span class="no">2.</span> Ma trận quyết định — slide đáng chụp ảnh nhất</h3>
+    <table>
+      <tr><th>NẾU BẠN CẦN…</th><th style="width:150px">DÙNG</th><th>VÌ SAO PHÙ HỢP</th></tr>
+      <tr><td>Lặp lại cùng một quy trình phức tạp</td><td class="m">Skill</td><td>Mã hóa quy trình một lần trong SKILL.md; agent áp dụng khi cần</td></tr>
+      <tr><td>Subtask sẽ làm ngập context của bạn</td><td class="m">Subagent</td><td>Chạy ở window cô lập; chỉ kết quả quay về</td></tr>
+      <tr><td>Cần dữ liệu từ hệ thống ngoài</td><td class="m">MCP</td><td>Server giao thức chuẩn phơi bày API thành tools</td></tr>
+      <tr><td>Quy tắc KHÔNG BAO GIỜ được bỏ qua</td><td class="m">Hook</td><td>Script tất định theo sự kiện — không phụ thuộc model</td></tr>
+      <tr><td>Gõ đi gõ lại cùng một prompt mỗi ngày</td><td class="m">Custom Command</td><td>Lưu thành /lệnh có tham số</td></tr>
+      <tr><td>Team muốn cả bộ setup của bạn</td><td class="m">Plugin</td><td>Đóng gói và phân phối như một đơn vị cài đặt</td></tr>
+    </table>
+    <div class="callout"><b>Ca ranh giới:</b> Skill vs Command — command là văn bản mẫu tĩnh, skill là kiến thức + tài nguyên để agent suy luận. Skill vs Subagent — subagent giải quyết cô lập context, và có thể trao skill CHO subagent.</div>
+  </section>
+
+  <section><h3><span class="no">3.</span> Giải phẫu một Skill</h3>
+    <ul class="clean">
+      <li>Một thư mục chứa <strong>SKILL.md</strong> — YAML frontmatter + hướng dẫn markdown</li>
+      <li><strong>name &amp; description quyết định KHI NÀO agent nạp skill</strong> — hãy viết cho dễ được tìm thấy</li>
+      <li><strong>Progressive disclosure</strong> — chỉ metadata nằm trong context cho đến khi skill được kích hoạt (vì vậy cài 50 skill không sợ tốn)</li>
+      <li>Có thể kèm tài nguyên: script, template, tài liệu tham chiếu cạnh SKILL.md</li>
+      <li>Vị trí: <code>.claude/skills/</code> (dự án, chia sẻ qua git) · <code>~/.claude/skills/</code> (cá nhân)</li>
+    </ul>
+    <div class="term"><div class="bar"><span class="dot" style="background:#E06C60"></span><span class="dot" style="background:#E8C25A"></span><span class="dot" style="background:#8FD69B"></span><span class="t">.claude/skills/release-notes/SKILL.md</span></div>
+<pre><span class="c">---</span>
+<span class="o">name: release-notes</span>
+<span class="o">description: Generate release notes from merged PRs
+  and commits. Use when asked for release notes
+  or a changelog.</span>
+<span class="c">---</span>
+
+<span class="o">## Steps</span>
+1. git log --merges kể từ tag gần nhất
+2. Nhóm: Features / Fixes / Breaking
+3. Viết ở thì quá khứ, link số PR
+4. Xuất ra RELEASE_NOTES.md</pre></div>
+    <div class="callout"><b>Description là "API" của skill:</b> mô tả mờ nhạt = skill không bao giờ được gọi, dù nội dung hay đến đâu — như email có tiêu đề dở thì không ai mở.</div>
+  </section>
+
+  <section><h3><span class="no">4.</span> Subagent — thuê ngoài với bộ nhớ cô lập</h3>
+    <ul class="clean">
+      <li>Agent chính sinh subagent với <strong>context window trống riêng</strong></li>
+      <li>Subagent thoải mái khám phá — đọc 50 file mà không làm bẩn phiên của bạn</li>
+      <li>Chỉ <strong>bản báo cáo</strong> quay về — kết luận chưng cất, không phải log khám phá</li>
+      <li>Subagent tùy chỉnh (.claude/agents/) có system prompt và quyền công cụ riêng</li>
+    </ul>
+    <div class="callout"><b>Ví von:</b> sếp cử chuyên viên đi khảo sát một tuần — sếp không đọc 500 trang ghi chép, chỉ đọc 2 trang executive summary. <b>Khi nào dùng:</b> phân tích toàn codebase, audit bảo mật, kiểm tra chéo bằng "mắt tươi", mọi việc đọc-nhiều mà bạn chỉ cần phán quyết.</div>
+  </section>
+
+  <section><h3><span class="no">5.</span> MCP &amp; Custom Command</h3>
+    <div class="grid g2">
+      <div class="card"><h4 class="acc">MCP — nối hệ thống ngoài</h4>
+        <div class="term" style="margin:10px 0 8px"><div class="bar"><span class="dot" style="background:#E06C60"></span><span class="dot" style="background:#E8C25A"></span><span class="dot" style="background:#8FD69B"></span><span class="t">mcp setup</span></div>
+<pre><span class="g">$</span> claude mcp add github ...
+<span class="g">$</span> claude mcp list
+<span class="g">  ✓ github    (12 tools)</span>
+<span class="g">  ✓ postgres  (4 tools)</span></pre></div>
+        <p>"USB-C của thế giới AI": hàng trăm server có sẵn; team tự viết server cho API nội bộ. Agent truy vấn DB, đọc ticket, mở PR — vẫn qua cơ chế xin quyền.</p></div>
+      <div class="card"><h4 class="acc">Custom Command — lưu prompt lại</h4>
+        <div class="term" style="margin:10px 0 8px"><div class="bar"><span class="dot" style="background:#E06C60"></span><span class="dot" style="background:#E8C25A"></span><span class="dot" style="background:#8FD69B"></span><span class="t">.claude/commands/review.md</span></div>
+<pre>Review <span class="o">$ARGUMENTS</span> for bugs,
+security issues, and violations
+of our CLAUDE.md conventions.</pre></div>
+        <p>Dùng: <code>/review src/auth/login.ts</code>. Command dự án chia sẻ qua git; cá nhân nằm ở ~/.claude/commands/. Món "ăn liền" nhất khóa: 5 phút tạo, dùng cả đời.</p></div>
+    </div>
+  </section>
+
+  <section><h3>🧪 Lab 3.1 — Tạo Skill tùy chỉnh <span class="sub">(~40 phút)</span></h3>
+    <div class="steps">
+      <div class="step"><span class="n"></span><div><h5>Chọn skill</h5><p>Máy sinh release-notes từ lịch sử git TaskFlow (tag v1.0 → v1.1, các PR đã merge — lịch sử được cố tình làm bẩn).</p></div></div>
+      <div class="step"><span class="n"></span><div><h5>Scaffold</h5><p>Tạo .claude/skills/release-notes/ và viết SKILL.md — frontmatter trước.</p></div></div>
+      <div class="step"><span class="n"></span><div><h5>Tinh chỉnh description</h5><p>Viết sao cho agent biết khi nào nạp: nêu đích danh các cụm từ kích hoạt.</p></div></div>
+      <div class="step"><span class="n"></span><div><h5>Test trigger</h5><p>Phiên mới → nói tự nhiên "generate release notes for v1.1". Skill có được nạp không? Chưa thì sửa description và thử lại — vòng lặp đó chính là bài học.</p></div></div>
+    </div>
+    <div class="callout"><b>Tiêu chí thành công:</b> skill kích hoạt từ câu nói tự nhiên (không cần /lệnh) và output đúng format bạn định nghĩa. <b>2 lỗi phổ biến:</b> description mơ hồ → không bao giờ trigger; thân skill viết "ý định" thay vì "các bước" → agent tự chế.</div>
+  </section>
+
+  <section><h3>🧪 Lab 3.2 — Custom Command &amp; Subagent <span class="sub">(~35 phút)</span></h3>
+    <div class="steps">
+      <div class="step"><span class="n"></span><div><h5>Tạo /review</h5><p>Thêm .claude/commands/review.md với mẫu $ARGUMENTS ở phần lý thuyết.</p></div></div>
+      <div class="step"><span class="n"></span><div><h5>Cấu hình team</h5><p>Commit .claude/settings.json vào git để cả team dùng chung.</p></div></div>
+      <div class="step"><span class="n"></span><div><h5>Giao việc phân tích</h5><p>"use a subagent to analyze code quality in src/ and report the top 5 issues."</p></div></div>
+      <div class="step"><span class="n"></span><div><h5>Đọc báo cáo</h5><p>Subagent thấy gì mà phiên chính (đã đầy) có thể bỏ lỡ?</p></div></div>
+    </div>
+    <div class="callout"><b>Checkpoint nối 3 buổi học:</b> chạy /context sau khi subagent xong — phần khám phá của nó gần như không lọt vào window của bạn. Giao việc (B1) + tiết kiệm context (B2) + cơ chế mở rộng (B3) hội tụ trong một con số.</div>
+  </section>
+
+  <section><h3>⭐ Nhiệm vụ mở rộng (nếu còn giờ)</h3>
+    <div class="grid g2">
+      <div class="card"><h4 class="acc">Lab 3.1</h4><ul class="clean"><li>Kèm RELEASE_TEMPLATE.md vào thư mục skill và bắt skill dùng nó</li><li>Kiểm chứng trigger từ 3 cách diễn đạt khác nhau</li><li>Skill thứ hai: sinh tài liệu API cho src/routes/</li></ul></div>
+      <div class="card"><h4 class="acc">Lab 3.2</h4><ul class="clean"><li>Subagent chỉ-đọc trong .claude/agents/analyzer.md</li><li>Chạy 2 subagent song song (routes vs services), so sánh báo cáo</li><li>MCP SQLite: truy vấn dữ liệu sống trong tasks.db của TaskFlow</li></ul></div>
+    </div>
+  </section>
+
+  <div class="dark"><h3>Chốt buổi 3</h3>
+    <div class="tk"><span class="n">1</span><div><h5>Sáu cơ chế, một ma trận</h5><p>Skill dạy · Subagent gánh · MCP nối · Hook ép · Command tắt · Plugin gói.</p></div></div>
+    <div class="tk"><span class="n">2</span><div><h5>Skill sống chết ở description</h5><p>Description quyết định khi nào agent nạp — viết cho dễ được tìm thấy.</p></div></div>
+    <div class="tk"><span class="n">3</span><div><h5>Subagent là áo giáp context</h5><p>Khám phá nặng ở window cô lập; chỉ kết luận quay về.</p></div></div>
+    <div class="tk"><span class="n">4</span><div><h5>Giao cả bộ cho team</h5><p>.claude/ trong git — clone repo là có luôn command, skill, settings.</p></div></div>
+    <p class="next"><b>TIẾP →</b> Buổi 4: Harness Engineering — an toàn, tất định, chuẩn enterprise.</p>
+  </div>
+</div>
+<!-- ================= WORKSHOP 4 ================= -->
+<div class="page" id="pg-w4">
+  <div class="kick">Buổi 4 / 4 · 2.0 giờ</div>
+  <h2 class="title">Harness Engineering &amp; độ tin cậy Enterprise</h2>
+  <p class="lead">Xây guardrails để agent vận hành an toàn, ổn định, đúng chuẩn chất lượng code. Chủ đề xuyên suốt: <strong>năng lực đến từ model — niềm tin đến từ bộ khung do bạn xây.</strong></p>
+
+  <div class="agenda card"><span class="time">0.0h – 0.5h</span><h4>Lý thuyết &amp; Guardrails</h4>
+    <ul class="clean"><li>Tư duy Harness: model quyết định CÓ THỂ làm gì; harness quyết định được TIN đến đâu</li><li>Nguyên tắc Ratchet: "mỗi sai lầm trở thành một quy tắc"</li><li>Kiến trúc guardrail 4 lớp: Instruction / Retrieval / Validation (Hooks) / Reviewer</li><li>7 Harness Framework: Context, Tool, Orchestration, Security, AgentOps…</li></ul></div>
+  <div class="agenda card tint lab"><span class="time">0.5h – 2.0h</span><h4>Lab thực hành</h4>
+    <ul class="clean"><li><strong>Lab 4.1</strong> — Hook PostToolUse: tự chạy linter/test sau mỗi lần sửa code</li><li><strong>Lab 4.2</strong> — Vòng review tự động: agent sửa → hook kiểm → Reviewer Subagent audit</li></ul></div>
+
+  <section><h3><span class="no">1.</span> Năng lực vs. Niềm tin</h3>
+    <div class="dark" style="margin:14px 0"><p style="font-size:18px;color:#fff;font-family:Cambria,Georgia,serif">"Năng lực của model quyết định nó <em style="color:var(--accent)">có thể</em> làm gì. Bộ khung quyết định nó được <em style="color:var(--accent)">tin cậy</em> đến đâu."</p></div>
+    <div class="grid g3">
+      <div class="card"><h4 class="acc">Capability (được cho sẵn)</h4><p>Suy luận, sinh code, dùng tool — tiến bộ theo từng đời model. Bạn không kiểm soát được.</p></div>
+      <div class="card"><h4 class="acc">Trust (phải tự xây)</h4><p>Tính tất định, an toàn, tuân thủ chuẩn — chỉ tồn tại nếu bạn xây. Bạn kiểm soát hoàn toàn.</p></div>
+      <div class="card"><h4 class="acc">Khoảng trống</h4><p>Agent có thể xuất sắc mà vẫn không được tin đưa vào production. Harness engineering lấp khoảng trống đó.</p></div>
+    </div>
+    <div class="callout"><b>Hệ quả:</b> đừng hỏi "model đủ giỏi chưa?" — hãy hỏi "harness của mình đủ chặt chưa?" Bạn không thể trình auditor câu "hôm nay model có vẻ thông minh"; nhưng CÓ THỂ trình "mọi thay đổi đều qua lint, test và review độc lập — cưỡng chế bằng máy".</div>
+  </section>
+
+  <section><h3><span class="no">2.</span> Nguyên tắc Ratchet: mỗi sai lầm trở thành một quy tắc</h3>
+    <div class="grid g2">
+      <div class="card"><h4 class="acc">1 · Agent phạm lỗi</h4><p>Sửa file generated, bỏ qua test, dùng API bị cấm.</p></div>
+      <div class="card"><h4 class="acc">2 · Bạn nắm bắt</h4><p>Đừng chỉ sửa code — ghi lại MẪU LỖI.</p></div>
+      <div class="card"><h4 class="acc">3 · Mã hóa guardrail</h4><p>Thêm quy tắc CLAUDE.md, một hook, hoặc mục kiểm của reviewer.</p></div>
+      <div class="card"><h4 class="acc">4 · Không bao giờ tái diễn</h4><p>Cả LỚP LỖI đó giờ bất khả thi về mặt cơ chế.</p></div>
+    </div>
+    <div class="callout"><b>Như tay quay bánh cóc chỉ quay một chiều:</b> mỗi sai lầm được bắt nâng sàn chất lượng vĩnh viễn. Với team người, cùng một comment review lặp lại nhiều năm; với agent, bạn mã hóa bài học MỘT LẦN và máy móc cưỡng chế mãi mãi. <b>Ví dụ:</b> agent commit thẳng vào main → hook PreToolUse chặn git commit trên main → lỗi đó tuyệt chủng, cho cả team.</div>
+  </section>
+
+  <section><h3><span class="no">3.</span> Kiến trúc Guardrail 4 lớp</h3>
+    <table>
+      <tr><th style="width:230px">LỚP</th><th>NỘI DUNG</th><th style="width:120px">TÍNH CHẤT</th></tr>
+      <tr><td class="m">1 · Instruction / Prompt</td><td>CLAUDE.md, skill, prompt tường minh. Rẻ và linh hoạt — nhưng chỉ KHUYÊN BẢO: model vẫn có thể trôi.</td><td>advisory</td></tr>
+      <tr><td class="m">2 · Retrieval</td><td>Kiểm soát cái vào context: @ selection, ignore rules, nguồn MCP. Đúng vào, sai ra.</td><td>preventive</td></tr>
+      <tr><td class="m">3 · Validation (Hooks)</td><td><strong>Script tất định theo sự kiện vòng đời: lint, test, chặn hành động cấm. Không phải AI — chắc chắn chạy, không thể lách.</strong></td><td><strong>deterministic</strong></td></tr>
+      <tr><td class="m">4 · Reviewer Agent</td><td>Subagent độc lập, context tươi, audit logic/bảo mật/chuẩn trước khi ship.</td><td>independent</td></tr>
+    </table>
+    <div class="callout"><b>Phòng thủ theo chiều sâu:</b> lớp sau bắt cái lớp trước lọt. Lớp 1–2 ĐỊNH HÌNH hành vi; lớp 3–4 CƯỠNG CHẾ. Ánh xạ: L1 = CLAUDE.md (B2), L2 = @/.gitignore (B2) + MCP (B3), L3 = Lab 4.1, L4 = Lab 4.2. Ví von an ninh tòa nhà: biển nội quy (1) — lễ tân phát đúng thẻ (2) — cửa quẹt thẻ từ (3) — đội kiểm toán độc lập (4). Không ai "thuyết phục" được cửa từ.</div>
+  </section>
+
+  <section><h3><span class="no">4.</span> Bảy Harness Framework</h3>
+    <div class="grid g3">
+      <div class="card"><h4 class="acc">1 · Context Harness</h4><p>Giám tuyển cái agent thấy: CLAUDE.md, retrieval chọn lọc, kỷ luật compact.</p></div>
+      <div class="card"><h4 class="acc">2 · Tool Harness</h4><p>Giới hạn cái agent chạm: quyền hạn, allowlist, sandbox.</p></div>
+      <div class="card"><h4 class="acc">3 · Orchestration Harness</h4><p>Cấu trúc luồng đa-agent: vai trò subagent, bàn giao, chuỗi review.</p></div>
+      <div class="card"><h4 class="acc">4 · Security Harness</h4><p>Bảo vệ secret &amp; ranh giới: cô lập env, vệ sinh credential, least privilege.</p></div>
+      <div class="card"><h4 class="acc">5 · AgentOps Harness</h4><p>Quan sát &amp; đo: log, transcript, chi phí, phân tích lỗi.</p></div>
+      <div class="card"><h4 class="acc">6 · Validation Harness</h4><p>Kiểm mọi output: hook, cổng test, linter, CI.</p></div>
+      <div class="card"><h4 class="acc">7 · Workflow Harness</h4><p>Mã hóa quy trình: plan-rồi-làm, checkpoint, cổng phê duyệt của người.</p></div>
+      <div class="card tint"><h4 class="acc">✎ Tự chấm điểm</h4><p>Chấm team bạn 1–5 điểm từng harness. Điểm thấp nhất là nơi sự cố tiếp theo xuất hiện. (Thường thấp nhất: AgentOps và Validation.)</p></div>
+    </div>
+  </section>
+
+  <section><h3><span class="no">5.</span> Hooks — guardrail tất định theo vòng đời</h3>
+    <ul class="clean">
+      <li><strong>Lệnh shell, không phải prompt</strong> — chạy chắc chắn ở mọi sự kiện khớp</li>
+      <li><strong>PreToolUse</strong> — nổ TRƯỚC hành động, có thể CHẶN (exit code 2)</li>
+      <li><strong>PostToolUse</strong> — nổ SAU: validate, lint, auto-format, chạy test</li>
+      <li>Sự kiện khác: Stop, SessionStart, UserPromptSubmit, Notification</li>
+      <li><strong>Hook contract:</strong> nhận JSON qua stdin (tool gì, file nào) · exit 0 = cho qua · exit 2 = chặn và <strong>stderr được đưa ngược vào context của agent</strong> · cấu hình trong .claude/settings.json, chia sẻ qua git</li>
+    </ul>
+    <div class="term"><div class="bar"><span class="dot" style="background:#E06C60"></span><span class="dot" style="background:#E8C25A"></span><span class="dot" style="background:#8FD69B"></span><span class="t">.claude/settings.json</span></div>
+<pre>{
+  "hooks": {
+    "PostToolUse": [{
+      "matcher": <span class="g">"Edit|Write"</span>,
+      "hooks": [{
+        "type": "command",
+        "command": <span class="g">".claude/hooks/validate.sh"</span>
+      }]
+    }]
+  }
+}</pre></div>
+    <div class="callout"><b>Một câu đủ hiểu:</b> CLAUDE.md nói "làm ơn chạy linter"; hook THÌ CHẠY linter — không có "làm ơn" gì ở đây. Điều kỳ diệu: exit 2 + stderr quay vào context → agent đọc lỗi và <strong>tự sửa ngay trong vòng lặp</strong>.</div>
+  </section>
+
+  <section><h3>🧪 Lab 4.1 — Hook kiểm định PostToolUse <span class="sub">(~40 phút)</span></h3>
+    <div class="steps">
+      <div class="step"><span class="n"></span><div><h5>Viết hook script</h5><p>validate.sh: đọc đường dẫn file vừa sửa từ JSON stdin, chạy eslint lên file đó.</p></div></div>
+      <div class="step"><span class="n"></span><div><h5>Đăng ký</h5><p>Thêm matcher PostToolUse cho Edit|Write vào .claude/settings.json.</p></div></div>
+      <div class="step"><span class="n"></span><div><h5>Kích hoạt</h5><p>Nhờ agent sửa một file kèm vi phạm style cố ý (TaskFlow có sẵn console.log + rule no-console).</p></div></div>
+      <div class="step"><span class="n"></span><div><h5>Xem tự-sửa</h5><p>Hook fail → stderr quay về agent → nó sửa vi phạm và thử lại đến khi hook pass.</p></div></div>
+    </div>
+    <div class="term"><div class="bar"><span class="dot" style="background:#E06C60"></span><span class="dot" style="background:#E8C25A"></span><span class="dot" style="background:#8FD69B"></span><span class="t">lab-4.1 — validate.sh</span></div>
+<pre><span class="c">#!/bin/bash  # validate.sh</span>
+FILE=$(jq -r '.tool_input.file_path')
+npx eslint "$FILE" || <span class="o">exit 2</span>
+
+<span class="c"># trong phiên:</span>
+&gt; add a debug helper to utils.js
+<span class="o">● Edited utils.js</span>
+<span class="o">✗ Hook: eslint — no-console (L12)</span>
+<span class="o">● Fixing violation, re-editing...</span>
+<span class="g">✓ Hook passed. Done.</span></pre></div>
+    <div class="callout"><b>Mẹo debug:</b> hook fail im lặng nếu script chưa chmod +x hoặc thiếu jq. Test độc lập trước: <code>echo '{"tool_input":{"file_path":"x.js"}}' | ./validate.sh</code></div>
+  </section>
+
+  <section><h3>🧪 Lab 4.2 — Vòng review tự động <span class="sub">(~35 phút)</span></h3>
+    <p>Xâu chuỗi cả 4 lớp: <strong>Main agent</strong> (thi công) → <strong>Hook</strong> (lint + test, bắt buộc pass) → <strong>Reviewer subagent</strong> (audit logic &amp; bảo mật) → <strong>Bạn</strong> (duyệt cuối &amp; merge).</p>
+    <div class="steps">
+      <div class="step"><span class="n"></span><div><h5>Định nghĩa reviewer</h5><p>.claude/agents/reviewer.md: tool chỉ-đọc; system prompt = "audit logic, security, CLAUDE.md compliance; trả về APPROVE hoặc REQUEST CHANGES kèm lý do."</p></div></div>
+      <div class="step"><span class="n"></span><div><h5>Chạy pipeline</h5><p>Giao một task tính năng; yêu cầu main agent gọi reviewer subagent khi hook đã pass.</p></div></div>
+      <div class="step"><span class="n"></span><div><h5>Ép một ca từ chối</h5><p>Dùng lỗi SQL nối chuỗi cài sẵn trong src/services/reports.js của TaskFlow — ESLint cho qua; reviewer PHẢI bắt được.</p></div></div>
+      <div class="step"><span class="n"></span><div><h5>Debrief</h5><p>Lớp nào bắt loại lỗi nào? Cái gì vẫn cần con người? (Kiến trúc, phán đoán sản phẩm, trách nhiệm.)</p></div></div>
+    </div>
+    <div class="callout"><b>Insight:</b> hook bắt VI PHẠM QUY TẮC; reviewer bắt SAI LẦM PHÁN ĐOÁN. Cần cả hai — cùng một đoạn code qua linter sạch sẽ vẫn bị reviewer chặn vì SQL injection.</div>
+  </section>
+
+  <section><h3>⭐ Nhiệm vụ mở rộng (nếu còn giờ)</h3>
+    <div class="grid g2">
+      <div class="card"><h4 class="acc">Lab 4.1</h4><ul class="clean"><li>Hook PreToolUse chặn mọi sửa đổi dưới src/generated/ (exit 2) — quy tắc "never" của B2, giờ không thể phá</li><li>Hook chặn git commit thẳng vào main — xem agent tự chuyển branch</li><li>Hook Prettier auto-format — style churn về 0</li></ul></div>
+      <div class="card"><h4 class="acc">Lab 4.2</h4><ul class="clean"><li>Ship POST /tasks/:id/comments trọn pipeline agent → hooks → reviewer → bạn</li><li>Đo harness: cùng tính năng với hook tắt vs bật — đếm vòng lặp và lỗi lọt tới review</li><li>Siết prompt reviewer đến khi bắt lỗi SQL ổn định kèm đề xuất sửa</li></ul></div>
+    </div>
+  </section>
+
+  <div class="dark"><h3>Chốt buổi 4 &amp; toàn khóa</h3>
+    <div class="tk"><span class="n">1</span><div><h5>Niềm tin được kỹ nghệ hóa, không tự sinh</h5><p>Model cho năng lực; harness 4 lớp cho độ tin cậy.</p></div></div>
+    <div class="tk"><span class="n">2</span><div><h5>Ratchet mọi sai lầm</h5><p>Mỗi lỗi được bắt thành quy tắc vĩnh viễn. Chất lượng chỉ quay một chiều.</p></div></div>
+    <div class="tk"><span class="n">3</span><div><h5>Hook là lớp cưỡng chế</h5><p>Tất định, không thể bỏ qua, tự-sửa qua exit 2 + stderr.</p></div></div>
+    <div class="tk"><span class="n">4</span><div><h5>Cả bộ kỹ năng giờ là của bạn</h5><p>Tư duy (B1) + Context (B2) + Mở rộng (B3) + Guardrails (B4) = kỹ nghệ agentic chuẩn production.</p></div></div>
+    <p class="next"><b>BƯỚC TIẾP THEO →</b> Trong 2 tuần, đưa vào repo chính của team: một CLAUDE.md + một hook lint PostToolUse + một reviewer subagent. Nhỏ, cụ thể, đòn bẩy cao.</p>
+  </div>
+</div>
+
+</main>
+<footer>Claude Code Mastery — Khóa đào tạo nội bộ · Giảng viên: Cao Thành Phú (TMA Solutions) · linkedin.com/in/ctphu</footer>
+<script>
+(function(){
+  var links=document.querySelectorAll('.nav a[data-page]');
+  function show(id){
+    document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});
+    var pg=document.getElementById('pg-'+id);
+    if(!pg){id='home';pg=document.getElementById('pg-home')}
+    pg.classList.add('active');
+    links.forEach(function(a){a.classList.toggle('active',a.dataset.page===id)});
+    window.scrollTo(0,0);
+  }
+  links.forEach(function(a){a.addEventListener('click',function(){setTimeout(function(){show(a.dataset.page)},0)})});
+  window.addEventListener('hashchange',function(){show(location.hash.replace('#',''))});
+  if(location.hash)show(location.hash.replace('#',''));
+})();
+</script>
 </body>
 </html>
