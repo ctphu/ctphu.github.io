@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <!-- ============ BASIC META ============ -->
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bài Giảng & Môn Học — ThS. Cao Thanh Phú</title>
+  <meta name="description" content="Danh sách bài giảng, học liệu, slide và bài tập thực hành các môn học của ThS. Cao Thanh Phú." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E📚%3C/text%3E%3C/svg%3E" />
+
+  <!-- ============ FONTS ============ -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- ============ STYLES ============ -->
+  <style>
+    :root{
+      --bg: #0b1220;
+      --bg-soft: #0f172a;
+      --card: #111827;
+      --text: #e5e7eb;
+      --text-dim: #9ca3af;
+      --brand: #3b82f6; /* blue-500 */
+      --brand-2: #22d3ee; /* cyan-400 */
+      --accent: #a78bfa; /* violet-400 */
+      --radius: 16px;
+      --shadow: 0 10px 30px rgba(0,0,0,.25);
+      --maxw: 1120px;
+    }
+    *{ box-sizing: border-box }
+    html,body{ margin:0; padding:0; font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; color: var(--text); background: radial-gradient(1200px 600px at 70% -10%, rgba(59,130,246,.25), rgba(34,211,238,.08) 40%, transparent 60%), var(--bg); min-height: 100vh; display: flex; flex-direction: column; }
+    a{ color: var(--brand); text-decoration: none }
+    a:hover{ text-decoration: underline }
+    .container{ max-width: var(--maxw); margin: 0 auto; padding: 0 20px; width: 100%; }
+    header{ position: sticky; top:0; backdrop-filter: blur(8px); background: rgba(11,18,32,.75); border-bottom: 1px solid rgba(255,255,255,.06); z-index: 50 }
+    nav{ display:flex; align-items:center; justify-content:space-between; padding: 14px 0 }
+    .brand{ display:flex; align-items:center; gap:12px; font-weight:700; color: var(--text); }
+    .brand-logo{ width:34px; height:34px; display:grid; place-items:center; border-radius:10px; background: linear-gradient(145deg,var(--brand),var(--accent)); box-shadow: var(--shadow) }
+    .nav-links{ display:flex; gap:18px; font-weight:500 }
+    .nav-links a{ color: var(--text); opacity:.85; transition: opacity .2s, color .2s }
+    .nav-links a:hover, .nav-links a.active{ opacity:1; color: var(--brand-2) }
+    .cta{ display:inline-flex; align-items:center; gap:10px; background: linear-gradient(135deg,var(--brand),var(--brand-2)); border:none; color:white; padding:10px 16px; border-radius: 12px; font-weight:600; box-shadow: var(--shadow) }
+    .cta:hover{ text-decoration: none; opacity: 0.95; }
+
+    /* Hero */
+    .hero{ padding: 56px 0 32px; position:relative }
+    .badge{ display:inline-flex; gap:8px; align-items:center; padding:8px 14px; border-radius:999px; background: rgba(59,130,246,.15); color: #cfe2ff; font-weight:600; border:1px solid rgba(59,130,246,.25) }
+    h1{ font-size: clamp(28px, 4vw, 42px); line-height:1.2; margin: 16px 0 12px; font-weight: 700; }
+    .lead{ color: var(--text-dim); font-size: clamp(16px, 1.6vw, 18px); max-width: 720px; margin: 0 0 24px; line-height: 1.6; }
+
+    /* Search & Filter Bar */
+    .filter-bar{ display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 32px; align-items: center; justify-content: space-between; }
+    .search-box{ position: relative; min-width: 280px; flex: 1; max-width: 400px; }
+    .search-box input{ width: 100%; padding: 10px 16px 10px 40px; border-radius: 12px; border: 1px solid rgba(255,255,255,.1); background: rgba(17,24,39,.7); color: var(--text); font-size: 14px; outline: none; transition: border-color .2s; }
+    .search-box input:focus{ border-color: var(--brand) }
+    .search-box svg{ position: absolute; left: 12px; top: 50%; transform: translateY(-50%); opacity: 0.5; }
+    .cat-pills{ display: flex; gap: 8px; flex-wrap: wrap; }
+    .cat-pill{ padding: 8px 14px; border-radius: 999px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); color: var(--text-dim); font-size: 14px; font-weight: 500; cursor: pointer; transition: all .2s; }
+    .cat-pill:hover, .cat-pill.active{ background: rgba(59,130,246,.2); border-color: var(--brand); color: #fff; }
+
+    /* Cards Grid */
+    .courses-grid{ display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 24px; margin-bottom: 60px; }
+    .course-card{ background: linear-gradient(180deg, rgba(17,24,39,.8), rgba(17,24,39,.5)); border: 1px solid rgba(255,255,255,.08); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow); display: flex; flex-direction: column; justify-content: space-between; transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; position: relative; overflow: hidden; }
+    .course-card::before{ content:""; position:absolute; top:0; left:0; right:0; height:3px; background: linear-gradient(90deg, var(--brand), var(--brand-2)); opacity: 0; transition: opacity .3s; }
+    .course-card:hover{ transform: translateY(-4px); border-color: rgba(59,130,246,.3); box-shadow: 0 14px 40px rgba(0,0,0,.35); }
+    .course-card:hover::before{ opacity: 1; }
+
+    .card-top{ margin-bottom: 16px; }
+    .card-tags{ display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tag{ padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+    .tag-blue{ background: rgba(59,130,246,.15); color: #60a5fa; border: 1px solid rgba(59,130,246,.25); }
+    .tag-cyan{ background: rgba(34,211,238,.15); color: #22d3ee; border: 1px solid rgba(34,211,238,.25); }
+    .tag-purple{ background: rgba(167,139,250,.15); color: #c084fc; border: 1px solid rgba(167,139,250,.25); }
+
+    .course-icon-title{ display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+    .course-icon{ width: 44px; height: 44px; border-radius: 12px; background: rgba(255,255,255,.06); display: grid; place-items: center; font-size: 22px; flex-shrink: 0; border: 1px solid rgba(255,255,255,.08); }
+    .course-title{ font-size: 20px; font-weight: 700; color: #fff; margin: 0; line-height: 1.3; }
+    .course-desc{ color: var(--text-dim); font-size: 14px; line-height: 1.6; margin: 0 0 20px; }
+
+    .card-meta{ display: flex; align-items: center; gap: 16px; font-size: 13px; color: var(--text-dim); border-top: 1px solid rgba(255,255,255,.06); padding-top: 16px; margin-top: auto; }
+    .meta-item{ display: flex; align-items: center; gap: 6px; }
+
+    .btn-course{ display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 12px; border-radius: 12px; background: rgba(59,130,246,.15); border: 1px solid rgba(59,130,246,.3); color: #60a5fa; font-weight: 600; font-size: 14px; transition: all .2s; margin-top: 18px; }
+    .course-card:hover .btn-course{ background: linear-gradient(135deg, var(--brand), var(--brand-2)); border-color: transparent; color: #fff; text-decoration: none; }
+
+    /* Footer */
+    footer{ margin-top: auto; padding: 40px 0; color: var(--text-dim); text-align: center; border-top: 1px solid rgba(255,255,255,.06); }
+
+    /* Smooth anchor */
+    html{ scroll-behavior: smooth }
+  </style>
+</head>
+<body>
+  <!-- ============ HEADER ============ -->
+  <header>
+    <div class="container">
+      <nav>
+        <a href="index.html" class="brand">
+          <div class="brand-logo" aria-hidden="true">⚡</div>
+          <span>ThS. Cao Thanh Phú</span>
+        </a>
+        <div class="nav-links">
+          <a href="index.html#about">Giới thiệu</a>
+          <a href="index.html#expertise">Chuyên môn</a>
+          <a href="index.html#work">Dự án & Nội dung</a>
+          <a href="courses.html" class="active">Bài giảng</a>
+          <a href="index.html#contact">Liên hệ</a>
+        </div>
+        <a class="cta" href="index.html#contact" aria-label="Liên hệ">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M21 8v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8" stroke="#fff" stroke-width="1.6"/><path d="m3 8 7.15 4.77a2 2 0 0 0 2.2 0L19.5 8" stroke="#fff" stroke-width="1.6"/></svg>
+          Kết nối
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ============ MAIN CONTENT ============ -->
+  <main class="container">
+    <section class="hero">
+      <div class="badge">
+        <span>📚 Học liệu & Khoá học chính thức</span>
+      </div>
+      <h1>Danh Sách Môn Học & Bài Giảng</h1>
+      <p class="lead">
+        Hệ thống slide bài giảng, tài liệu tham khảo, mã nguồn mẫu và bài tập thực hành dành cho sinh viên & học viên trong các khoá đào tạo.
+      </p>
+
+      <!-- Search & Filter -->
+      <div class="filter-bar">
+        <div class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="courseSearch" placeholder="Tìm kiếm môn học, từ khóa..." onkeyup="filterCourses()">
+        </div>
+        <div class="cat-pills">
+          <span class="cat-pill active" onclick="filterCategory('all', this)">Tất cả</span>
+          <span class="cat-pill" onclick="filterCategory('programming', this)">Lập trình</span>
+          <span class="cat-pill" onclick="filterCategory('ai', this)">AI & Automation</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Course Grid -->
+    <section class="courses-grid" id="coursesGrid">
+      
+      <!-- Course 1: Python -->
+      <article class="course-card" data-category="programming" data-title="lập trình python cơ bản nâng cao">
+        <div class="card-top">
+          <div class="card-tags">
+            <span class="tag tag-blue">Python Core</span>
+            <span class="tag tag-cyan">Lập Trình</span>
+          </div>
+          <div class="course-icon-title">
+            <div class="course-icon">🐍</div>
+            <h2 class="course-title">Lập Trình Python</h2>
+          </div>
+          <p class="course-desc">
+            Nền tảng lập trình Python từ cú pháp cơ bản, cấu trúc dữ liệu, lập trình hướng đối tượng (OOP) đến xử lý dữ liệu với Pandas/NumPy và tự động hóa công việc.
+          </p>
+        </div>
+        <div>
+          <div class="card-meta">
+            <div class="meta-item">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span>12 Tuần (45 Tiết)</span>
+            </div>
+            <div class="meta-item">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              <span>9 Chương</span>
+            </div>
+          </div>
+          <a href="courses/python-programming.html" class="btn-course">
+            <span>Xem Bài Giảng</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+        </div>
+      </article>
+
+      <!-- Course 2: Claude Code Mastery -->
+      <article class="course-card" data-category="ai" data-title="claude code mastery for developers ai agent coding prompt engineering">
+        <div class="card-top">
+          <div class="card-tags">
+            <span class="tag tag-purple">AI Agentic Coding</span>
+            <span class="tag tag-cyan">Advanced</span>
+          </div>
+          <div class="course-icon-title">
+            <div class="course-icon">⚡</div>
+            <h2 class="course-title">Claude Code Mastery for Developers</h2>
+          </div>
+          <p class="course-desc">
+            Bứt phá hiệu suất lập trình với Claude Code, làm chủ kỹ thuật Prompt Engineering chuyên sâu, xây dựng AI Agentic Workflows và tự động hóa quy trình dev.
+          </p>
+        </div>
+        <div>
+          <div class="card-meta">
+            <div class="meta-item">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span>8 Tuần (30 Tiết)</span>
+            </div>
+            <div class="meta-item">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              <span>6 Module</span>
+            </div>
+          </div>
+          <a href="courses/claude-code-mastery.html" class="btn-course">
+            <span>Xem Bài Giảng</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+        </div>
+      </article>
+
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer>
+    <div class="container">
+      <p>© 2026 ThS. Cao Thanh Phú. Tất cả quyền được bảo lưu. | Start small, stay consistent.</p>
+    </div>
+  </footer>
+
+  <!-- ============ SCRIPT ============ -->
+  <script>
+    function filterCourses() {
+      const query = document.getElementById('courseSearch').value.toLowerCase();
+      const cards = document.querySelectorAll('.course-card');
+      cards.forEach(card => {
+        const title = card.getAttribute('data-title').toLowerCase();
+        if (title.includes(query)) {
+          card.style.display = 'flex';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+
+    function filterCategory(cat, element) {
+      document.querySelectorAll('.cat-pill').forEach(pill => pill.classList.remove('active'));
+      element.classList.add('active');
+
+      const cards = document.querySelectorAll('.course-card');
+      cards.forEach(card => {
+        const cardCat = card.getAttribute('data-category');
+        if (cat === 'all' || cardCat === cat) {
+          card.style.display = 'flex';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+  </script>
+</body>
+</html>
