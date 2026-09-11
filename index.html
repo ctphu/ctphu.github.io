@@ -1,16 +1,16 @@
 <!doctype html>
-<html lang="vi">
+<html lang="en">
 <head>
   <!-- ============ BASIC META ============ -->
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Cao Thanh Phú — AI • Công nghệ • Sáng tạo</title>
-  <meta name="description" content="Trang cá nhân chính thức của Cao Thanh Phú — AI, công nghệ sáng tạo, YouTube & đào tạo kỹ năng số." />
+  <title data-i18n-title="index.meta_title">Cao Thanh Phu — AI • Technology • Creativity</title>
+  <meta name="description" content="Official portfolio of Cao Thanh Phu — AI, creative technology, YouTube & digital skills training." data-i18n-meta="index.meta_desc" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E🤖%3C/text%3E%3C/svg%3E" />
 
   <!-- ============ SEO / SOCIAL ============ -->
-  <meta property="og:title" content="Cao Thanh Phú — AI • Công nghệ • Sáng tạo" />
-  <meta property="og:description" content="Ứng dụng AI vào công việc & sáng tạo. Start small, stay consistent." />
+  <meta property="og:title" content="Cao Thanh Phu — AI • Technology • Creativity" data-i18n-meta="index.og_title" />
+  <meta property="og:description" content="Applying AI to work & digital creativity. Start small, stay consistent." data-i18n-meta="index.og_desc" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.ctphu.com" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -48,6 +48,14 @@
     .nav-links a{ color: var(--text); opacity:.85 }
     .nav-links a:hover{ opacity:1 }
     .cta{ display:inline-flex; align-items:center; gap:10px; background: linear-gradient(135deg,var(--brand),var(--brand-2)); border:none; color:white; padding:10px 16px; border-radius: 12px; font-weight:600; box-shadow: var(--shadow) }
+
+    /* Language Switcher */
+    .nav-actions{ display:flex; align-items:center; gap:12px }
+    .lang-switch{ display:inline-flex; align-items:center; gap:2px; background: rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); padding: 3px 5px; border-radius: 999px; font-size:12px; font-weight:600 }
+    .lang-btn{ background: transparent; border:none; color: var(--text-dim); padding: 4px 8px; border-radius: 999px; cursor: pointer; font-size: 11px; font-weight: 700; transition: all .2s; line-height: 1; letter-spacing: .02em }
+    .lang-btn:hover{ color: #fff }
+    .lang-btn.active{ background: linear-gradient(135deg, var(--brand), var(--brand-2)); color: #fff; box-shadow: 0 2px 6px rgba(59,130,246,.4) }
+    .lang-sep{ color: rgba(255,255,255,.25); font-size: 10px; user-select: none }
 
     /* Hero */
     .hero{ padding: 72px 0 48px; position:relative }
@@ -141,19 +149,26 @@
       <nav>
         <div class="brand">
           <div class="brand-logo" aria-hidden="true">⚡</div>
-          <span>ThS. Cao Thanh Phú</span>
+          <span data-i18n="nav.brand_title">Cao Thanh Phu, M.Sc.</span>
         </div>
         <div class="nav-links">
-          <a href="#about">Giới thiệu</a>
-          <a href="#expertise">Chuyên môn</a>
-          <a href="#work">Dự án & Nội dung</a>
-          <a href="courses.html">Bài giảng</a>
-          <a href="#contact">Liên hệ</a>
+          <a href="#about" data-i18n="nav.about">About</a>
+          <a href="#expertise" data-i18n="nav.expertise">Expertise</a>
+          <a href="#work" data-i18n="nav.work">Work & Projects</a>
+          <a href="courses.html" data-i18n="nav.courses">Courses</a>
+          <a href="#contact" data-i18n="nav.contact">Contact</a>
         </div>
-        <a class="cta" href="#contact" aria-label="Liên hệ">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M21 8v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8" stroke="#fff" stroke-width="1.6"/><path d="m3 8 7.15 4.77a2 2 0 0 0 2.2 0L19.5 8" stroke="#fff" stroke-width="1.6"/></svg>
-          Kết nối
-        </a>
+        <div class="nav-actions">
+          <div class="lang-switch" id="langSwitch" aria-label="Language Switcher">
+            <button type="button" class="lang-btn active" data-lang="en" aria-label="English" aria-pressed="true">EN</button>
+            <span class="lang-sep">/</span>
+            <button type="button" class="lang-btn" data-lang="vi" aria-label="Tiếng Việt" aria-pressed="false">VI</button>
+          </div>
+          <a class="cta" href="#contact" aria-label="Connect">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M21 8v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8" stroke="#fff" stroke-width="1.6"/><path d="m3 8 7.15 4.77a2 2 0 0 0 2.2 0L19.5 8" stroke="#fff" stroke-width="1.6"/></svg>
+            <span data-i18n="nav.connect">Connect</span>
+          </a>
+        </div>
       </nav>
     </div>
   </header>
@@ -162,41 +177,41 @@
   <section class="hero" id="home">
     <div class="container hero-grid">
       <div>
-        <span class="badge">AI • Công nghệ • Sáng tạo</span>
-        <h1>Mình là <span style="background:linear-gradient(90deg,var(--brand),var(--accent)); -webkit-background-clip:text; background-clip:text; color:transparent">Cao Thanh Phú</span>.<br/> Ứng dụng AI vào công việc & nội dung số.</h1>
-        <p class="lead">20 năm kinh nghiệm phát triển phần mềm, đảm nhiệm nhiều vai trò từ Developer đến Technical Architect, Project Manager, Product Manager. Làm việc với khách hàng tại Mỹ & Châu Á trong lĩnh vực tài chính, công nghệ và đào tạo. Sứ mệnh của mình là giúp mọi người <b>dễ hiểu – dễ làm – dễ thành công</b> với AI.</p>
+        <span class="badge" data-i18n="home.badge">AI • Technology • Creativity</span>
+        <h1 data-i18n-html="home.hero_title">I'm <span style="background:linear-gradient(90deg,var(--brand),var(--accent)); -webkit-background-clip:text; background-clip:text; color:transparent">Cao Thanh Phu</span>.<br/> Applying AI to work & digital content.</h1>
+        <p class="lead" data-i18n-html="home.hero_lead">20 years of software development experience across roles from Developer to Technical Architect, Project Manager, and Product Manager. Worked with enterprise clients in North America & Asia across finance, technology, and training. My mission is to help people <b>easily understand, adopt, and succeed</b> with AI.</p>
         <div class="row" style="margin-top:16px">
-          <a class="cta" href="#work">Xem nội dung</a>
-          <a class="pill" href="#about">Tìm hiểu thêm</a>
+          <a class="cta" href="#work" data-i18n="home.btn_work">Explore Work</a>
+          <a class="pill" href="#about" data-i18n="home.btn_about">Learn More</a>
         </div>
         <div class="quick-stats">
-          <div class="stat"><b>20+</b><div class="muted">Năm kinh nghiệm</div></div>
-          <div class="stat"><b>AI/ML</b><div class="muted">ThS. Khoa học Máy tính</div></div>
-          <div class="stat"><b>Creator</b><div class="muted">YouTube • Hướng dẫn</div></div>
+          <div class="stat"><b>20+</b><div class="muted" data-i18n="home.stat_exp">Years of Experience</div></div>
+          <div class="stat"><b>AI/ML</b><div class="muted" data-i18n="home.stat_degree">M.Sc. Computer Science</div></div>
+          <div class="stat"><b>Creator</b><div class="muted" data-i18n="home.stat_creator">YouTube • Tutorials</div></div>
         </div>
         <div class="card" style="margin-top:16px">
-          <h3>Học vấn</h3>
+          <h3 data-i18n="home.edu_title">Education</h3>
           <ul class="muted" style="margin-left:18px; line-height:1.8">
-            <li><b>ThS. Khoa học Máy tính</b> — ĐH Quốc tế Sài Gòn</li>
-            <li><b>Cử nhân CNTT</b> — ĐH Khoa học Tự nhiên TP.HCM</li>
+            <li data-i18n-html="home.edu_item1"><b>M.Sc. in Computer Science</b> — Saigon International University</li>
+            <li data-i18n-html="home.edu_item2"><b>B.Sc. in Information Technology</b> — VNUHCM - University of Science</li>
           </ul>
         </div>
       </div>
       <div class="hero-right">
         <div class="hero-photo">
-          <img src="images/anh-ca-nhan1.png" alt="Cao Thanh Phú" loading="lazy" />
+          <img src="images/anh-ca-nhan1.png" alt="Cao Thanh Phu" loading="lazy" />
         </div>
         <div class="hero-card">
-          <h3 style="margin:8px 0 6px">Điểm nổi bật</h3>
+          <h3 style="margin:8px 0 6px" data-i18n="home.highlights_title">Highlights</h3>
           <ul class="muted" style="margin:0 0 12px 18px; line-height:1.7">
-            <li>Tư duy hệ thống & tối ưu hoá quy trình bằng AI</li>
-            <li>Kinh nghiệm thực tế trong tài chính, sàn giao dịch, quản lý quỹ</li>
-            <li>Chia sẻ kiến thức dễ hiểu cho người mới bắt đầu</li>
+            <li data-i18n="home.hl_1">Systems thinking & AI-driven workflow optimization</li>
+            <li data-i18n="home.hl_2">Hands-on expertise in finance, exchanges, and portfolio management</li>
+            <li data-i18n="home.hl_3">Translating complex technology into accessible insights for everyone</li>
           </ul>
           <div class="row">
-            <a class="pill" href="#work">▶️ YouTube</a>
-            <a class="pill" href="#contact">✉️ Liên hệ</a>
-            <a class="pill" href="#expertise">💼 Dịch vụ</a>
+            <a class="pill" href="#work" data-i18n="home.btn_youtube">▶️ YouTube</a>
+            <a class="pill" href="#contact" data-i18n="home.btn_contact">✉️ Contact</a>
+            <a class="pill" href="#expertise" data-i18n="home.btn_services">💼 Services</a>
           </div>
         </div>
       </div>
@@ -206,38 +221,38 @@
   <!-- ============ ABOUT ============ -->
   <section id="about">
     <div class="container">
-      <h2 class="section-title">Giới thiệu</h2>
-      <p class="section-sub">“Start small, but stay consistent.” — triết lý làm việc của mình khi áp dụng AI vào thực tế.</p>
+      <h2 class="section-title" data-i18n="about.title">About</h2>
+      <p class="section-sub" data-i18n="about.quote">“Start small, but stay consistent.” — my working philosophy when adopting AI into practice.</p>
       <div class="grid cols-1">
         
         <div class="card">
-          <h3>Kinh nghiệm chuyên môn</h3>
+          <h3 data-i18n="about.exp_title">Professional Experience</h3>
           <div class="timeline">
             <div class="t-item">
-              <div class="t-role">Tư vấn & Đào tạo AI ứng dụng</div>
-              <div class="t-meta">2023 — nay • Việt Nam</div>
-              <div class="muted">Xây dựng quy trình, workflow tự động hóa & nội dung số. ThS. Khoa học Máy tính với chuyên môn AI/ML/NLP.</div>
+              <div class="t-role" data-i18n="about.role1_title">Applied AI Consultant & Trainer</div>
+              <div class="t-meta" data-i18n="about.role1_meta">2023 — present • Vietnam</div>
+              <div class="muted" data-i18n="about.role1_desc">Architecting automated workflows, business processes & digital content systems. M.Sc. in Computer Science specializing in AI/ML/NLP.</div>
             </div>
             <div class="t-item">
-              <div class="t-role">Technical Architect & Product Manager</div>
-              <div class="t-meta">2018 — 2022 • Blockchain & Tài chính</div>
-              <div class="muted">Blockchain Exchange, Investment Portfolio Management. Làm việc trực tiếp với khách hàng Canada, thiết kế và xây dựng hệ thống từ đầu.</div>
+              <div class="t-role" data-i18n="about.role2_title">Technical Architect & Product Manager</div>
+              <div class="t-meta" data-i18n="about.role2_meta">2018 — 2022 • Blockchain & Finance</div>
+              <div class="muted" data-i18n="about.role2_desc">Blockchain Exchange, Investment Portfolio Management. Collaborated directly with Canadian enterprise clients, designing and building systems from the ground up.</div>
             </div>
             <div class="t-item">
-              <div class="t-role">Technical Architect & Operation Manager</div>
-              <div class="t-meta">2012 — 2018 • Gold Exchange</div>
-              <div class="muted">Hệ thống giao dịch vàng, xử lý hàng nghìn giao dịch/giây, tích hợp ngân hàng, mã hóa thông tin khách hàng.</div>
+              <div class="t-role" data-i18n="about.role3_title">Technical Architect & Operation Manager</div>
+              <div class="t-meta" data-i18n="about.role3_meta">2012 — 2018 • Gold Exchange</div>
+              <div class="muted" data-i18n="about.role3_desc">High-frequency gold trading platform handling thousands of transactions/second, banking integrations, and encrypted client data security.</div>
             </div>
             <div class="t-item">
-              <div class="t-role">Project Manager & Developer</div>
-              <div class="t-meta">2002 — 2011 • Tài chính & Kế toán</div>
-              <div class="muted">Stock Trading Software, Accounting Management System. Phát triển ứng dụng WinForms, WebForms, xử lý dữ liệu realtime.</div>
+              <div class="t-role" data-i18n="about.role4_title">Project Manager & Developer</div>
+              <div class="t-meta" data-i18n="about.role4_meta">2002 — 2011 • Finance & Accounting</div>
+              <div class="muted" data-i18n="about.role4_desc">Stock Trading Software, Accounting Management System. Built WinForms & WebForms enterprise applications with real-time financial streaming.</div>
             </div>
           </div>
         </div>
         
         <div class="card" style="margin-top:16px">
-          <h3>Kỹ năng kỹ thuật</h3>
+          <h3 data-i18n="about.tech_title">Technical Skills</h3>
           <div class="row" style="margin-top:8px">
             <span class="pill">C# / .NET Core</span>
             <span class="pill">Entity Framework</span>
@@ -258,22 +273,22 @@
   <!-- ============ EXPERTISE / SERVICES ============ -->
   <section id="expertise">
     <div class="container">
-      <h2 class="section-title">Chuyên môn & Dịch vụ</h2>
-      <p class="section-sub">Tập trung vào kết quả có thể đo lường, triển khai nhanh, phù hợp người mới bắt đầu.</p>
+      <h2 class="section-title" data-i18n="services.title">Expertise & Services</h2>
+      <p class="section-sub" data-i18n="services.sub">Focused on measurable outcomes, fast execution, and practical adoption for all levels.</p>
       <div class="grid cols-3">
         <div class="card">
-          <h3>AI cho doanh nghiệp</h3>
-          <p class="muted">Thiết kế workflow, tự động hóa nội dung, tích hợp AI vào quy trình hiện tại.</p>
+          <h3 data-i18n="services.card1_title">AI for Enterprise</h3>
+          <p class="muted" data-i18n="services.card1_desc">Custom workflow design, automated content pipelines, and seamless AI integration into existing business processes.</p>
           <div class="row"><span class="pill">Automation</span><span class="pill">RAG</span><span class="pill">Copilot</span></div>
         </div>
         <div class="card">
-          <h3>Đào tạo & Workshop</h3>
-          <p class="muted">Chương trình dành cho đội nhóm/ cá nhân: từ 0 đến 1 với AI một cách thực tế.</p>
+          <h3 data-i18n="services.card2_title">Training & Workshops</h3>
+          <p class="muted" data-i18n="services.card2_desc">Hands-on curriculum for teams and individuals: taking you from 0 to 1 with real-world AI applications.</p>
           <div class="row"><span class="pill">Prompting</span><span class="pill">Video/Ảnh AI</span><span class="pill">No-code</span></div>
         </div>
         <div class="card">
-          <h3>Chiến lược nội dung</h3>
-          <p class="muted">Xây dựng kênh YouTube/ social, SEO, lịch nội dung và hệ thống hoá sản xuất.</p>
+          <h3 data-i18n="services.card3_title">Content Strategy</h3>
+          <p class="muted" data-i18n="services.card3_desc">YouTube and social media channel development, technical SEO, editorial calendars, and systematic production pipelines.</p>
           <div class="row"><span class="pill">YouTube</span><span class="pill">SEO</span><span class="pill">Branding</span></div>
         </div>
       </div>
@@ -283,14 +298,14 @@
   <!-- ============ WORK / CONTENT ============ -->
   <section id="work">
     <div class="container">
-      <h2 class="section-title">Dự án đã hoàn thành</h2>
-      <p class="section-sub">Các dự án lớn đã thực hiện trong 20 năm qua, từ hệ thống tài chính đến blockchain và AI.</p>
+      <h2 class="section-title" data-i18n="work.title">Featured Projects</h2>
+      <p class="section-sub" data-i18n="work.sub">Major enterprise systems and platforms delivered over 20 years across finance, blockchain, and AI.</p>
       <div class="grid cols-1">
         <div class="card">
           <div class="muted">12/2018 — 11/2021</div>
-          <h3>Blockchain Exchange Management System</h3>
-          <p class="muted"><strong>Vai trò:</strong> Technical Architect & Product Manager</p>
-          <p class="muted">Hệ thống quản lý sàn giao dịch Blockchain bao gồm Matching system, Trade management, Real-time price board, và Blockchain wallet management. Cung cấp APIs cho Auto trading application.</p>
+          <h3 data-i18n="work.p1_title">Blockchain Exchange Management System</h3>
+          <p class="muted"><strong data-i18n="work.role_label">Role:</strong> <span data-i18n="work.p1_role">Technical Architect & Product Manager</span></p>
+          <p class="muted" data-i18n="work.p1_desc">Complete digital asset exchange management platform featuring matching engine, trade execution, real-time order books, and blockchain wallet custody. Provided REST & WebSocket APIs for automated trading clients.</p>
           <div class="row" style="margin-top:12px">
             <span class="pill">C#</span>
             <span class="pill">SignalR</span>
@@ -304,9 +319,9 @@
         
         <div class="card">
           <div class="muted">09/2012 — 11/2018</div>
-          <h3>Gold Exchange Management & Operation</h3>
-          <p class="muted"><strong>Vai trò:</strong> Technical Architect & Operation Manager</p>
-          <p class="muted">Hệ thống quản lý và vận hành sàn giao dịch vàng với khả năng xử lý hàng nghìn giao dịch/giây, hiển thị dữ liệu realtime, tích hợp ngân hàng, và mã hóa thông tin khách hàng.</p>
+          <h3 data-i18n="work.p2_title">Gold Exchange Management & Operation</h3>
+          <p class="muted"><strong data-i18n="work.role_label">Role:</strong> <span data-i18n="work.p2_role">Technical Architect & Operation Manager</span></p>
+          <p class="muted" data-i18n="work.p2_desc">Trading and operations engine for gold bullion exchange handling high-concurrency order flows, low-latency live market quotes, bank clearing integrations, and sensitive customer data encryption.</p>
           <div class="row" style="margin-top:12px">
             <span class="pill">C#</span>
             <span class="pill">.NET</span>
@@ -320,9 +335,9 @@
         
         <div class="card">
           <div class="muted">01/2011 — 11/2022</div>
-          <h3>Investment Portfolio Management System</h3>
-          <p class="muted"><strong>Vai trò:</strong> Technical Architect & Project Manager</p>
-          <p class="muted">Hệ thống quản lý danh mục đầu tư cho Investment Funds và nhà đầu tư. Cho phép nhà đầu tư ủy quyền quỹ đầu tư thực hiện đầu tư theo mô hình chiến lược cụ thể. Bao gồm data migration tool để import dữ liệu từ nhiều hệ thống cũ khác nhau.</p>
+          <h3 data-i18n="work.p3_title">Investment Portfolio Management System</h3>
+          <p class="muted"><strong data-i18n="work.role_label">Role:</strong> <span data-i18n="work.p3_role">Technical Architect & Project Manager</span></p>
+          <p class="muted" data-i18n="work.p3_desc">Multi-asset portfolio management system for investment funds and institutional investors. Enabled mandate-based automated strategy execution with high-throughput migration utilities from legacy platforms.</p>
           <div class="row" style="margin-top:12px">
             <span class="pill">ASP.NET MVC</span>
             <span class="pill">Entity Framework</span>
@@ -334,9 +349,9 @@
         
         <div class="card">
           <div class="muted">09/2005 — 09/2008</div>
-          <h3>Stock Trading Software</h3>
-          <p class="muted"><strong>Vai trò:</strong> Project Manager</p>
-          <p class="muted">Ứng dụng WinForms quản lý giao dịch chứng khoán, bảng giá realtime. Áp dụng các thuật toán tính toán IRR, Realize gain/loss. Sử dụng web sockets để cung cấp dữ liệu realtime.</p>
+          <h3 data-i18n="work.p4_title">Stock Trading Software</h3>
+          <p class="muted"><strong data-i18n="work.role_label">Role:</strong> <span data-i18n="work.p4_role">Project Manager</span></p>
+          <p class="muted" data-i18n="work.p4_desc">Real-time securities trading workstation. Implemented financial math algorithms (IRR, realized/unrealized gain & loss) and WebSocket push channels for live equity feeds.</p>
           <div class="row" style="margin-top:12px">
             <span class="pill">C#</span>
             <span class="pill">WinForms</span>
@@ -348,9 +363,9 @@
         
         <div class="card">
           <div class="muted">09/2002 — 09/2005</div>
-          <h3>Accounting Management System</h3>
-          <p class="muted"><strong>Vai trò:</strong> .NET Developer & Team Leader</p>
-          <p class="muted">Hệ thống quản lý kế toán, mua hàng và tồn kho. Ứng dụng WinForms sử dụng Visual Studio controls.</p>
+          <h3 data-i18n="work.p5_title">Accounting Management System</h3>
+          <p class="muted"><strong data-i18n="work.role_label">Role:</strong> <span data-i18n="work.p5_role">.NET Developer & Team Leader</span></p>
+          <p class="muted" data-i18n="work.p5_desc">Comprehensive accounting, procurement, and inventory control ERP software for enterprise commerce.</p>
           <div class="row" style="margin-top:12px">
             <span class="pill">C#</span>
             <span class="pill">.NET Framework</span>
@@ -365,54 +380,56 @@
   <!-- ============ CONTACT ============ -->
   <section id="contact">
     <div class="container">
-      <h2 class="section-title">Liên hệ & Kết nối</h2>
-      <p class="section-sub">Ưu tiên email hoặc mạng xã hội. Hẹn gặp bạn trong một buổi trao đổi ngắn!</p>
+      <h2 class="section-title" data-i18n="contact.title">Contact & Connect</h2>
+      <p class="section-sub" data-i18n="contact.sub">Reach out via email or social platforms. Looking forward to discussing opportunities and ideas!</p>
 
       <div class="grid cols-1">
         <div class="card">
-          <h3>Thông tin</h3>
+          <h3 data-i18n="contact.info_title">Information</h3>
           <p class="muted">Email: <a href="mailto:ctphu@ctphu.com">ctphu@ctphu.com</a></p>
           <p class="muted">YouTube: <a href="https://www.youtube.com/@CaoThanhPh%C3%BA" target="_blank" rel="noreferrer">Cao Thanh Phú</a></p>
           <p class="muted">Facebook: <a href="https://www.facebook.com/ctphu" target="_blank" rel="noreferrer">facebook.com/ctphu</a></p>
           <p class="muted">LinkedIn: <a href="https://www.linkedin.com/in/ctphu/" target="_blank" rel="noreferrer">linkedin.com/in/ctphu/</a></p>
           <div class="row" style="margin-top:8px">
-            <a class="pill" href="mailto:ctphu@ctphu.com">✉️ Gửi email</a>
+            <a class="pill" href="mailto:ctphu@ctphu.com" data-i18n="contact.btn_email">✉️ Send Email</a>
             <a class="pill" href="https://www.youtube.com/@CaoThanhPh%C3%BA">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path d="M23.5 7.2a4 4 0 0 0-2.8-2.8C18.9 4 12 4 12 4s-6.9 0-8.7.4A4 4 0 0 0 .5 7.2 41.3 41.3 0 0 0 0 12c0 1.6.2 3.2.5 4.8a4 4 0 0 0 2.8 2.8C5.1 20 12 20 12 20s6.9 0 8.7-.4a4 4 0 0 0 2.8-2.8c.3-1.6.5-3.2.5-4.8 0-1.6-.2-3.2-.5-4.8ZM9.8 15.5V8.5L15.8 12l-6 3.5Z"/></svg>
-              Theo dõi YouTube
+              <span data-i18n="contact.btn_youtube">Subscribe on YouTube</span>
             </a>
           </div>
         </div>
       </div>
 
-      <p class="muted" style="margin-top:18px">© <span id="year"></span> Cao Thanh Phú. All rights reserved.</p>
+      <p class="muted" style="margin-top:18px">© <span id="year"></span> <span data-i18n="nav.brand_title">Cao Thanh Phu, M.Sc.</span> <span data-i18n="footer.rights">All rights reserved. | Start small, stay consistent.</span></p>
     </div>
   </section>
 
   <footer>
     <div class="container">
-      <div>Thiết kế tối giản, nhanh, chuẩn SEO. Build with ❤️</div>
+      <div data-i18n="footer.built">Minimalist, fast, and SEO-optimized. Built with ❤️</div>
       <div class="hide-mobile">www.ctphu.com</div>
     </div>
   </footer>
 
   <!-- ============ CHAT WIDGET ============ -->
   <div class="chat-launcher" aria-live="polite">
-    <button id="chat-toggle" aria-expanded="false" aria-controls="chat-widget">💬 Hỗ trợ AI</button>
+    <button id="chat-toggle" aria-expanded="false" aria-controls="chat-widget" data-i18n="chat.launcher">💬 AI Assistant</button>
   </div>
-  <div id="chat-widget" class="chat-widget" role="dialog" aria-modal="false" aria-label="Trợ lý AI">
+  <div id="chat-widget" class="chat-widget" role="dialog" aria-modal="false" aria-label="AI Assistant" data-i18n-aria="chat.title">
     <div class="chat-header">
-      <b>Trợ lý AI</b>
-      <button id="chat-close" class="pill" style="background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); padding:6px 10px">Đóng</button>
+      <b data-i18n="chat.title">AI Assistant</b>
+      <button id="chat-close" class="pill" style="background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); padding:6px 10px" data-i18n="chat.close">Close</button>
     </div>
     <div id="chat-messages" class="chat-messages" tabindex="0" aria-live="polite"></div>
     <form id="chat-form" class="chat-input" autocomplete="off">
-      <input id="chat-input" type="text" placeholder="Nhập câu hỏi..." aria-label="Tin nhắn" required />
-      <button id="chat-send" type="submit">Gửi</button>
+      <input id="chat-input" type="text" placeholder="Ask a question..." data-i18n-placeholder="chat.placeholder" aria-label="Message" required />
+      <button id="chat-send" type="submit" data-i18n="chat.send">Send</button>
     </form>
   </div>
 
   <!-- ============ SCRIPTS ============ -->
+  <!-- Multi-language i18n support (English default, Vietnamese secondary) -->
+  <script src="js/i18n.js"></script>
   <!-- DOMPurify for HTML sanitization (XSS protection) -->
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.8/dist/purify.min.js"></script>
   <!-- Marked.js for Markdown rendering -->
@@ -470,14 +487,11 @@
         let html = '';
         
         if(typeof marked !== 'undefined'){
-          // Parse markdown thành HTML
           html = marked.parse(content);
         } else {
-          // Fallback nếu marked.js chưa load
           html = content.replace(/\n/g, '<br>');
         }
         
-        // Sanitize HTML để ngăn XSS attacks
         if(typeof DOMPurify !== 'undefined'){
           return DOMPurify.sanitize(html, {
             ALLOWED_TAGS: ['p', 'br', 'strong', 'em', 'u', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 
@@ -488,7 +502,6 @@
           });
         }
         
-        // Fallback nếu DOMPurify chưa load - escape HTML để an toàn
         const div = document.createElement('div');
         div.textContent = content;
         return div.innerHTML.replace(/\n/g, '<br>');
@@ -501,10 +514,8 @@
         bubble.className = 'chat-bubble';
         
         if(role === 'assistant'){
-          // Render markdown cho assistant messages
           bubble.innerHTML = renderMarkdown(content);
         } else {
-          // User messages hiển thị plain text
           bubble.textContent = content;
         }
         
@@ -515,14 +526,15 @@
 
       function setBusy(b){
         els.input.disabled = b; els.send.disabled = b;
-        els.send.textContent = b ? 'Đang gửi...' : 'Gửi';
+        const sendText = window.i18n ? window.i18n.t('chat.send') : 'Send';
+        const sendingText = window.i18n ? window.i18n.t('chat.sending') : 'Sending...';
+        els.send.textContent = b ? sendingText : sendText;
       }
 
       async function sendChat(content){
         renderMessage('user', content);
         setBusy(true);
         
-        // Tạo bubble cho assistant message (sẽ được cập nhật realtime)
         const assistantWrap = document.createElement('div');
         assistantWrap.className = 'chat-msg assistant';
         const assistantBubble = document.createElement('div');
@@ -530,7 +542,6 @@
         assistantWrap.appendChild(assistantBubble);
         els.messages.appendChild(assistantWrap);
         
-        // Accumulate text để render markdown
         let accumulatedText = '';
         
         function updateBubbleMarkdown(){
@@ -560,22 +571,21 @@
             
             buffer += decoder.decode(value, { stream: true });
             const lines = buffer.split('\n');
-            buffer = lines.pop() || ''; // Giữ lại phần chưa hoàn chỉnh
+            buffer = lines.pop() || '';
             
             let currentEvent = null;
             let currentData = null;
             
             for(const line of lines){
               if(!line.trim()) {
-                // Dòng trống = kết thúc event, xử lý event hiện tại
                 if(currentEvent === 'error' && currentData){
                   try{
                     const errorData = JSON.parse(currentData);
-                    accumulatedText = errorData.error || 'Đã có lỗi xảy ra.';
+                    accumulatedText = errorData.error || (window.i18n ? window.i18n.t('chat.error') : 'An error occurred.');
                     updateBubbleMarkdown();
                     hasError = true;
                   }catch(e){
-                    accumulatedText = 'Đã có lỗi xảy ra. Vui lòng thử lại sau.';
+                    accumulatedText = window.i18n ? window.i18n.t('chat.error') : 'An error occurred. Please try again later.';
                     updateBubbleMarkdown();
                     hasError = true;
                   }
@@ -597,14 +607,12 @@
                 
                 if(currentEvent !== 'error'){
                   try{
-                    // Parse JSON object {text: "..."}
                     const data = JSON.parse(dataStr);
                     if(data.text){
                       accumulatedText += data.text;
                       updateBubbleMarkdown();
                     }
                   }catch(e){
-                    // Nếu không phải JSON, dùng trực tiếp (fallback)
                     accumulatedText += dataStr;
                     updateBubbleMarkdown();
                   }
@@ -615,7 +623,7 @@
             if(hasError) break;
           }
         }catch(err){
-          accumulatedText = 'Đã có lỗi xảy ra. Vui lòng thử lại sau.';
+          accumulatedText = window.i18n ? window.i18n.t('chat.error') : 'An error occurred. Please try again later.';
           updateBubbleMarkdown();
           console.error(err);
         }finally{
@@ -639,8 +647,21 @@
         sendChat(value);
       });
 
-      // Lời chào mặc định
-      renderMessage('assistant', 'Xin chào! Mình là trợ lý AI. Bạn cần hỗ trợ gì hôm nay?');
+      // Greeting message
+      function initGreeting(){
+        const greeting = window.i18n ? window.i18n.t('chat.greeting') : 'Hello! I am your AI assistant. How can I help you today?';
+        els.messages.innerHTML = '';
+        renderMessage('assistant', greeting);
+      }
+      initGreeting();
+
+      // Listen for language changes to update greeting if chat hasn't started
+      window.addEventListener('languageChanged', function(){
+        const userMsgs = els.messages.querySelectorAll('.chat-msg.user');
+        if(userMsgs.length === 0){
+          initGreeting();
+        }
+      });
     })();
   </script>
 

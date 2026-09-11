@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="vi">
+<html lang="en">
 <head>
   <!-- ============ BASIC META ============ -->
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Môn Học: Lập Trình Python — ThS. Cao Thanh Phú</title>
-  <meta name="description" content="Chi tiết bài giảng, slide, notebook và bài tập môn Lập Trình Python - ThS. Cao Thanh Phú." />
+  <title data-i18n-title="py_course.meta_title">Course: Python Programming — Cao Thanh Phu, M.Sc.</title>
+  <meta name="description" content="Comprehensive syllabus, lecture slides, Jupyter notebooks, and assignments for Python Programming." data-i18n-meta="py_course.meta_desc" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E🐍%3C/text%3E%3C/svg%3E" />
 
   <!-- ============ FONTS ============ -->
@@ -41,6 +41,14 @@
     .nav-links a{ color: var(--text); opacity:.85; transition: opacity .2s, color .2s }
     .nav-links a:hover, .nav-links a.active{ opacity:1; color: var(--brand-2) }
     .cta{ display:inline-flex; align-items:center; gap:10px; background: linear-gradient(135deg,var(--brand),var(--brand-2)); border:none; color:white; padding:10px 16px; border-radius: 12px; font-weight:600; box-shadow: var(--shadow) }
+
+    /* Language Switcher */
+    .nav-actions{ display:flex; align-items:center; gap:12px }
+    .lang-switch{ display:inline-flex; align-items:center; gap:2px; background: rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); padding: 3px 5px; border-radius: 999px; font-size:12px; font-weight:600 }
+    .lang-btn{ background: transparent; border:none; color: var(--text-dim); padding: 4px 8px; border-radius: 999px; cursor: pointer; font-size: 11px; font-weight: 700; transition: all .2s; line-height: 1; letter-spacing: .02em }
+    .lang-btn:hover{ color: #fff }
+    .lang-btn.active{ background: linear-gradient(135deg, var(--brand), var(--brand-2)); color: #fff; box-shadow: 0 2px 6px rgba(59,130,246,.4) }
+    .lang-sep{ color: rgba(255,255,255,.25); font-size: 10px; user-select: none }
 
     /* Breadcrumbs */
     .breadcrumb{ display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text-dim); padding-top: 24px; }
@@ -106,19 +114,26 @@
       <nav>
         <a href="../index.html" class="brand">
           <div class="brand-logo" aria-hidden="true">⚡</div>
-          <span>ThS. Cao Thanh Phú</span>
+          <span data-i18n="nav.brand_title">Cao Thanh Phu, M.Sc.</span>
         </a>
         <div class="nav-links">
-          <a href="../index.html#about">Giới thiệu</a>
-          <a href="../index.html#expertise">Chuyên môn</a>
-          <a href="../index.html#work">Dự án & Nội dung</a>
-          <a href="../courses.html" class="active">Bài giảng</a>
-          <a href="../index.html#contact">Liên hệ</a>
+          <a href="../index.html#about" data-i18n="nav.about">About</a>
+          <a href="../index.html#expertise" data-i18n="nav.expertise">Expertise</a>
+          <a href="../index.html#work" data-i18n="nav.work">Work & Projects</a>
+          <a href="../courses.html" class="active" data-i18n="nav.courses">Courses</a>
+          <a href="../index.html#contact" data-i18n="nav.contact">Contact</a>
         </div>
-        <a class="cta" href="../index.html#contact" aria-label="Liên hệ">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M21 8v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8" stroke="#fff" stroke-width="1.6"/><path d="m3 8 7.15 4.77a2 2 0 0 0 2.2 0L19.5 8" stroke="#fff" stroke-width="1.6"/></svg>
-          Kết nối
-        </a>
+        <div class="nav-actions">
+          <div class="lang-switch" id="langSwitch" aria-label="Language Switcher">
+            <button type="button" class="lang-btn active" data-lang="en" aria-label="English" aria-pressed="true">EN</button>
+            <span class="lang-sep">/</span>
+            <button type="button" class="lang-btn" data-lang="vi" aria-label="Tiếng Việt" aria-pressed="false">VI</button>
+          </div>
+          <a class="cta" href="../index.html#contact" aria-label="Connect">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M21 8v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8" stroke="#fff" stroke-width="1.6"/><path d="m3 8 7.15 4.77a2 2 0 0 0 2.2 0L19.5 8" stroke="#fff" stroke-width="1.6"/></svg>
+            <span data-i18n="nav.connect">Connect</span>
+          </a>
+        </div>
       </nav>
     </div>
   </header>
@@ -127,31 +142,31 @@
   <main class="container">
     <!-- Breadcrumb -->
     <nav class="breadcrumb">
-      <a href="../index.html">Trang chủ</a>
+      <a href="../index.html" data-i18n="py_course.breadcrumb_home">Home</a>
       <span>/</span>
-      <a href="../courses.html">Bài giảng</a>
+      <a href="../courses.html" data-i18n="py_course.breadcrumb_courses">Courses</a>
       <span>/</span>
-      <span>Lập Trình Python</span>
+      <span data-i18n="courses_hub.c1_title">Python Programming</span>
     </nav>
 
     <!-- Hero Header -->
     <section class="course-hero">
       <div class="course-badge-group">
         <span class="badge">🐍 Python Core</span>
-        <span class="badge badge-cyan">Cơ bản & Nâng cao</span>
+        <span class="badge badge-cyan" data-i18n="py_course.badge_level">Fundamentals & Advanced</span>
       </div>
-      <h1>Môn Học: Lập Trình Python & Ứng Dụng</h1>
-      <p style="color: var(--text-dim); max-width: 760px; font-size: 16px; line-height: 1.6; margin: 0;">
-        Trang tổng hợp bài giảng, slide thuyết trình, Jupyter Notebooks thực hành và đề bài bài tập dành cho học viên tham gia môn Lập Trình Python.
+      <h1 data-i18n="py_course.title">Course: Python Programming & Applications</h1>
+      <p style="color: var(--text-dim); max-width: 760px; font-size: 16px; line-height: 1.6; margin: 0;" data-i18n="py_course.lead">
+        Curated collection of lecture slides, presentation materials, hands-on Jupyter Notebooks, and practice assignments for Python Programming students.
       </p>
       <div class="course-meta-bar">
         <div class="meta-item">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          <span>Thời lượng: 12 Tuần (45 Tiết)</span>
+          <span data-i18n="py_course.duration">Duration: 12 Weeks (45 Periods)</span>
         </div>
         <div class="meta-item">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-          <span>Giảng viên: ThS. Cao Thanh Phú</span>
+          <span data-i18n="py_course.instructor">Instructor: Cao Thanh Phu, M.Sc.</span>
         </div>
       </div>
     </section>
@@ -164,25 +179,25 @@
         <section class="section-block">
           <h2 class="block-title">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-            Mục Tiêu Môn Học
+            <span data-i18n="py_course.obj_title">Course Objectives</span>
           </h2>
           <div class="card-box">
             <ul class="objectives-list">
               <li>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                <span>Nắm vững tư duy thuật toán và cú pháp ngôn ngữ lập trình Python.</span>
+                <span data-i18n="py_course.obj_1">Master algorithmic thinking and modern Python programming syntax.</span>
               </li>
               <li>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                <span>Thạo lập trình hướng đối tượng (OOP) và xử lý ngoại lệ trong Python.</span>
+                <span data-i18n="py_course.obj_2">Build proficiency in Object-Oriented Programming (OOP) and exception handling in Python.</span>
               </li>
               <li>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                <span>Sử dụng thành thạo thư viện Pandas & NumPy để phân tích dữ liệu cơ bản.</span>
+                <span data-i18n="py_course.obj_3">Proficiently apply Pandas and NumPy libraries for real-world exploratory data analysis.</span>
               </li>
               <li>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                <span>Xây dựng hoàn chỉnh một đồ án lập trình ứng dụng Python thực tế.</span>
+                <span data-i18n="py_course.obj_4">Design and implement a complete, functional Python application as a capstone project.</span>
               </li>
             </ul>
           </div>
@@ -192,7 +207,7 @@
         <section class="section-block">
           <h2 class="block-title">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-            Nội Dung Bài Giảng (9 Chương)
+            <span data-i18n="py_course.curriculum_title">Course Curriculum (9 Chapters)</span>
           </h2>
 
           <div class="accordion">
@@ -201,12 +216,12 @@
               <div class="acc-header" onclick="toggleAcc(this)">
                 <div class="acc-title">
                   <span class="acc-num">01</span>
-                  <span>Chương 1: Tổng quan Python & Cài đặt môi trường</span>
+                  <span data-i18n="py_course.ch1_title">Chapter 1: Python Overview & Environment Setup</span>
                 </div>
                 <svg class="acc-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
               </div>
               <div class="acc-body">
-                <p>Giới thiệu lịch sử Python, ưu điểm, môi trường Anaconda, Jupyter Notebook và VS Code.</p>
+                <p data-i18n="py_course.ch1_desc">Introduction to Python history, advantages, Anaconda ecosystem, Jupyter Notebook, and VS Code configuration.</p>
                 <div class="lesson-resources">
                   <a href="#" class="res-pill">📄 Slide Chapter 1 (PDF)</a>
                   <a href="#" class="res-pill">💻 Lab 01: Setup Environment</a>
@@ -219,16 +234,16 @@
               <div class="acc-header" onclick="toggleAcc(this)">
                 <div class="acc-title">
                   <span class="acc-num">02</span>
-                  <span>Chương 2: Biến, Kiểu dữ liệu & Toán tử</span>
+                  <span data-i18n="py_course.ch2_title">Chapter 2: Variables, Data Types & Operators</span>
                 </div>
                 <svg class="acc-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
               </div>
               <div class="acc-body">
-                <p>Khái niệm biến, kiểu dữ liệu int, float, str, bool. Các toán tử số học, so sánh và logic.</p>
+                <p data-i18n="py_course.ch2_desc">Variables, primitive types (int, float, str, bool), arithmetic, comparison, and logical operators.</p>
                 <div class="lesson-resources">
                   <a href="#" class="res-pill">📄 Slide Chapter 2 (PDF)</a>
-                  <a href="#" class="res-pill">📓 Notebook Thực Hành</a>
-                  <a href="#" class="res-pill">📝 Bài Tập Cú Pháp</a>
+                  <a href="#" class="res-pill">📓 Practical Notebook</a>
+                  <a href="#" class="res-pill">📝 Syntax Exercises</a>
                 </div>
               </div>
             </div>
@@ -238,12 +253,12 @@
               <div class="acc-header" onclick="toggleAcc(this)">
                 <div class="acc-title">
                   <span class="acc-num">03</span>
-                  <span>Chương 3: Cấu trúc rẽ nhánh & Vòng lặp</span>
+                  <span data-i18n="py_course.ch3_title">Chapter 3: Control Flow & Loops</span>
                 </div>
                 <svg class="acc-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
               </div>
               <div class="acc-body">
-                <p>Lệnh if-elif-else, vòng lặp for, while, break, continue và ứng dụng giải thuật toán cơ bản.</p>
+                <p data-i18n="py_course.ch3_desc">Conditional branching (if-elif-else), loops (for, while, break, continue) and foundational algorithm challenges.</p>
                 <div class="lesson-resources">
                   <a href="#" class="res-pill">📄 Slide Chapter 3 (PDF)</a>
                   <a href="#" class="res-pill">💻 Lab 03: Control Flow Exercises</a>
@@ -256,12 +271,12 @@
               <div class="acc-header" onclick="toggleAcc(this)">
                 <div class="acc-title">
                   <span class="acc-num">04</span>
-                  <span>Chương 4: Hàm (Functions) & Module</span>
+                  <span data-i18n="py_course.ch4_title">Chapter 4: Functions & Modules</span>
                 </div>
                 <svg class="acc-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
               </div>
               <div class="acc-body">
-                <p>Định nghĩa hàm (def), tham số truyền vào, giá trị trả về, phạm vi biến (scope), lambda function và import module.</p>
+                <p data-i18n="py_course.ch4_desc">Function declaration (def), parameters, return values, variable scopes, lambda expressions, and module imports.</p>
                 <div class="lesson-resources">
                   <a href="#" class="res-pill">📄 Slide Chapter 4 (PDF)</a>
                   <a href="#" class="res-pill">📓 Notebook Modular Code</a>
@@ -274,12 +289,12 @@
               <div class="acc-header" onclick="toggleAcc(this)">
                 <div class="acc-title">
                   <span class="acc-num">05</span>
-                  <span>Chương 5: Cấu trúc dữ liệu List, Tuple, Dictionary, Set</span>
+                  <span data-i18n="py_course.ch5_title">Chapter 5: Data Structures (List, Tuple, Dict, Set)</span>
                 </div>
                 <svg class="acc-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
               </div>
               <div class="acc-body">
-                <p>Thao tác truy xuất, thêm, sửa, xóa, duyệt và List Comprehension trong Python.</p>
+                <p data-i18n="py_course.ch5_desc">Collection indexing, slicing, mutations, traversals, and Pythonic List Comprehensions.</p>
                 <div class="lesson-resources">
                   <a href="#" class="res-pill">📄 Slide Chapter 5 (PDF)</a>
                   <a href="#" class="res-pill">📝 Lab 05: Data Structures</a>
@@ -292,12 +307,12 @@
               <div class="acc-header" onclick="toggleAcc(this)">
                 <div class="acc-title">
                   <span class="acc-num">06</span>
-                  <span>Chương 6: Lập trình hướng đối tượng (OOP)</span>
+                  <span data-i18n="py_course.ch6_title">Chapter 6: Object-Oriented Programming (OOP)</span>
                 </div>
                 <svg class="acc-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
               </div>
               <div class="acc-body">
-                <p>Lớp (Class), Đối tượng (Object), Thừa kế (Inheritance), Đóng gói (Encapsulation) và Đa hình (Polymorphism).</p>
+                <p data-i18n="py_course.ch6_desc">Classes, Objects, Inheritance, Encapsulation, Polymorphism, and modular object design.</p>
                 <div class="lesson-resources">
                   <a href="#" class="res-pill">📄 Slide Chapter 6 (PDF)</a>
                   <a href="#" class="res-pill">💻 Lab OOP Model System</a>
@@ -310,12 +325,12 @@
               <div class="acc-header" onclick="toggleAcc(this)">
                 <div class="acc-title">
                   <span class="acc-num">07</span>
-                  <span>Chương 7: Thao tác File & Xử lý ngoại lệ</span>
+                  <span data-i18n="py_course.ch7_title">Chapter 7: File I/O & Exception Handling</span>
                 </div>
                 <svg class="acc-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
               </div>
               <div class="acc-body">
-                <p>Đọc ghi file TXT, CSV, JSON và kỹ thuật xử lý lỗi try-except-finally.</p>
+                <p data-i18n="py_course.ch7_desc">Reading and writing TXT, CSV, JSON files with robust try-except-finally error handling.</p>
                 <div class="lesson-resources">
                   <a href="#" class="res-pill">📄 Slide Chapter 7 (PDF)</a>
                   <a href="#" class="res-pill">📂 Sample Datasets</a>
@@ -328,12 +343,12 @@
               <div class="acc-header" onclick="toggleAcc(this)">
                 <div class="acc-title">
                   <span class="acc-num">08</span>
-                  <span>Chương 8: Nhập môn Xử lý dữ liệu (Pandas & NumPy)</span>
+                  <span data-i18n="py_course.ch8_title">Chapter 8: Data Analysis Fundamentals (Pandas & NumPy)</span>
                 </div>
                 <svg class="acc-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
               </div>
               <div class="acc-body">
-                <p>Làm quen với Mảng (Array NumPy), DataFrame (Pandas), lọc dữ liệu và vẽ biểu đồ với Matplotlib.</p>
+                <p data-i18n="py_course.ch8_desc">NumPy arrays, Pandas DataFrames, data filtering, aggregation, and Matplotlib visualization.</p>
                 <div class="lesson-resources">
                   <a href="#" class="res-pill">📄 Slide Chapter 8 (PDF)</a>
                   <a href="#" class="res-pill">📓 Notebook Data Analysis</a>
@@ -346,15 +361,15 @@
               <div class="acc-header" onclick="toggleAcc(this)">
                 <div class="acc-title">
                   <span class="acc-num">09</span>
-                  <span>Chương 9: Đồ án môn học & Tổng kết</span>
+                  <span data-i18n="py_course.ch9_title">Chapter 9: Capstone Project & Course Wrap-up</span>
                 </div>
                 <svg class="acc-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
               </div>
               <div class="acc-body">
-                <p>Hướng dẫn làm đồ án cuối kỳ, tiêu chí đánh giá và nghiệm thu bài tập nhóm.</p>
+                <p data-i18n="py_course.ch9_desc">Final team project guidance, milestone deliverables, rubric evaluation, and defense.</p>
                 <div class="lesson-resources">
-                  <a href="#" class="res-pill">📋 Đề Bài Project (PDF)</a>
-                  <a href="#" class="res-pill">⭐ Rubric Đánh Giá</a>
+                  <a href="#" class="res-pill">📋 Project Requirements (PDF)</a>
+                  <a href="#" class="res-pill">⭐ Evaluation Rubric</a>
                 </div>
               </div>
             </div>
@@ -366,33 +381,33 @@
       <!-- Right Sidebar Column -->
       <aside>
         <div class="sidebar-card">
-          <h3 style="font-size: 16px; font-weight: 700; margin: 0 0 16px; color: #fff;">Thông Tin Khoá Học</h3>
+          <h3 style="font-size: 16px; font-weight: 700; margin: 0 0 16px; color: #fff;" data-i18n="py_course.sidebar_title">Course Information</h3>
           <ul class="info-list">
             <li class="info-item">
-              <span class="info-label">Mã môn học</span>
+              <span class="info-label" data-i18n="py_course.info_code">Course Code</span>
               <span class="info-val">PYT101</span>
             </li>
             <li class="info-item">
-              <span class="info-label">Số tín chỉ</span>
-              <span class="info-val">3 Tín chỉ</span>
+              <span class="info-label" data-i18n="py_course.info_credits">Credits</span>
+              <span class="info-val" data-i18n="py_course.info_credits_val">3 Credits</span>
             </li>
             <li class="info-item">
-              <span class="info-label">Hình thức học</span>
-              <span class="info-val">Offline / Hybrid</span>
+              <span class="info-label" data-i18n="py_course.info_format">Format</span>
+              <span class="info-val" data-i18n="py_course.info_format_val">Offline / Hybrid</span>
             </li>
             <li class="info-item">
-              <span class="info-label">Ngôn ngữ</span>
-              <span class="info-val">Tiếng Việt</span>
+              <span class="info-label" data-i18n="py_course.info_lang">Language</span>
+              <span class="info-val" data-i18n="py_course.info_lang_val">English & Vietnamese</span>
             </li>
             <li class="info-item">
-              <span class="info-label">Yêu cầu</span>
-              <span class="info-val">Laptop cá nhân</span>
+              <span class="info-label" data-i18n="py_course.info_req">Prerequisites</span>
+              <span class="info-val" data-i18n="py_course.info_req_val">Personal Laptop</span>
             </li>
           </ul>
 
           <div style="margin-top: 20px; border-top: 1px solid rgba(255,255,255,.08); padding-top: 16px;">
             <a href="../courses.html" style="display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 10px; border-radius: 10px; background: rgba(255,255,255,.06); color: var(--text); font-weight: 600; font-size: 14px;">
-              ← Quay lại danh sách môn
+              <span data-i18n="py_course.back_btn">← Back to Courses Directory</span>
             </a>
           </div>
         </div>
@@ -403,10 +418,12 @@
   <!-- ============ FOOTER ============ -->
   <footer>
     <div class="container">
-      <p>© 2026 ThS. Cao Thanh Phú. Tất cả quyền được bảo lưu.</p>
+      <p>© 2026 <span data-i18n="nav.brand_title">Cao Thanh Phu, M.Sc.</span> <span data-i18n="footer.rights">All rights reserved. | Start small, stay consistent.</span></p>
     </div>
   </footer>
 
+  <!-- Multi-language i18n support -->
+  <script src="../js/i18n.js"></script>
   <script>
     function toggleAcc(header) {
       const item = header.parentElement;

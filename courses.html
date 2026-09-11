@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="vi">
+<html lang="en">
 <head>
   <!-- ============ BASIC META ============ -->
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Bài Giảng & Môn Học — ThS. Cao Thanh Phú</title>
-  <meta name="description" content="Danh sách bài giảng, học liệu, slide và bài tập thực hành các môn học của ThS. Cao Thanh Phú." />
+  <title data-i18n-title="courses_hub.meta_title">Courses & Lectures — Cao Thanh Phu, M.Sc.</title>
+  <meta name="description" content="Comprehensive lecture slides, study guides, code repositories, and hands-on exercises by Cao Thanh Phu, M.Sc." data-i18n-meta="courses_hub.meta_desc" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E📚%3C/text%3E%3C/svg%3E" />
 
   <!-- ============ FONTS ============ -->
@@ -42,6 +42,14 @@
     .nav-links a:hover, .nav-links a.active{ opacity:1; color: var(--brand-2) }
     .cta{ display:inline-flex; align-items:center; gap:10px; background: linear-gradient(135deg,var(--brand),var(--brand-2)); border:none; color:white; padding:10px 16px; border-radius: 12px; font-weight:600; box-shadow: var(--shadow) }
     .cta:hover{ text-decoration: none; opacity: 0.95; }
+
+    /* Language Switcher */
+    .nav-actions{ display:flex; align-items:center; gap:12px }
+    .lang-switch{ display:inline-flex; align-items:center; gap:2px; background: rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); padding: 3px 5px; border-radius: 999px; font-size:12px; font-weight:600 }
+    .lang-btn{ background: transparent; border:none; color: var(--text-dim); padding: 4px 8px; border-radius: 999px; cursor: pointer; font-size: 11px; font-weight: 700; transition: all .2s; line-height: 1; letter-spacing: .02em }
+    .lang-btn:hover{ color: #fff }
+    .lang-btn.active{ background: linear-gradient(135deg, var(--brand), var(--brand-2)); color: #fff; box-shadow: 0 2px 6px rgba(59,130,246,.4) }
+    .lang-sep{ color: rgba(255,255,255,.25); font-size: 10px; user-select: none }
 
     /* Hero */
     .hero{ padding: 56px 0 32px; position:relative }
@@ -98,19 +106,26 @@
       <nav>
         <a href="index.html" class="brand">
           <div class="brand-logo" aria-hidden="true">⚡</div>
-          <span>ThS. Cao Thanh Phú</span>
+          <span data-i18n="nav.brand_title">Cao Thanh Phu, M.Sc.</span>
         </a>
         <div class="nav-links">
-          <a href="index.html#about">Giới thiệu</a>
-          <a href="index.html#expertise">Chuyên môn</a>
-          <a href="index.html#work">Dự án & Nội dung</a>
-          <a href="courses.html" class="active">Bài giảng</a>
-          <a href="index.html#contact">Liên hệ</a>
+          <a href="index.html#about" data-i18n="nav.about">About</a>
+          <a href="index.html#expertise" data-i18n="nav.expertise">Expertise</a>
+          <a href="index.html#work" data-i18n="nav.work">Work & Projects</a>
+          <a href="courses.html" class="active" data-i18n="nav.courses">Courses</a>
+          <a href="index.html#contact" data-i18n="nav.contact">Contact</a>
         </div>
-        <a class="cta" href="index.html#contact" aria-label="Liên hệ">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M21 8v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8" stroke="#fff" stroke-width="1.6"/><path d="m3 8 7.15 4.77a2 2 0 0 0 2.2 0L19.5 8" stroke="#fff" stroke-width="1.6"/></svg>
-          Kết nối
-        </a>
+        <div class="nav-actions">
+          <div class="lang-switch" id="langSwitch" aria-label="Language Switcher">
+            <button type="button" class="lang-btn active" data-lang="en" aria-label="English" aria-pressed="true">EN</button>
+            <span class="lang-sep">/</span>
+            <button type="button" class="lang-btn" data-lang="vi" aria-label="Tiếng Việt" aria-pressed="false">VI</button>
+          </div>
+          <a class="cta" href="index.html#contact" aria-label="Connect">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M21 8v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8" stroke="#fff" stroke-width="1.6"/><path d="m3 8 7.15 4.77a2 2 0 0 0 2.2 0L19.5 8" stroke="#fff" stroke-width="1.6"/></svg>
+            <span data-i18n="nav.connect">Connect</span>
+          </a>
+        </div>
       </nav>
     </div>
   </header>
@@ -119,23 +134,23 @@
   <main class="container">
     <section class="hero">
       <div class="badge">
-        <span>📚 Học liệu & Khoá học chính thức</span>
+        <span data-i18n="courses_hub.badge">📚 Official Courses & Learning Materials</span>
       </div>
-      <h1>Danh Sách Môn Học & Bài Giảng</h1>
-      <p class="lead">
-        Hệ thống slide bài giảng, tài liệu tham khảo, mã nguồn mẫu và bài tập thực hành dành cho sinh viên & học viên trong các khoá đào tạo.
+      <h1 data-i18n="courses_hub.title">Courses & Lectures Directory</h1>
+      <p class="lead" data-i18n="courses_hub.lead">
+        Comprehensive lecture slides, reference materials, sample code repositories, and hands-on practice labs for students and course participants.
       </p>
 
       <!-- Search & Filter -->
       <div class="filter-bar">
         <div class="search-box">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input type="text" id="courseSearch" placeholder="Tìm kiếm môn học, từ khóa..." onkeyup="filterCourses()">
+          <input type="text" id="courseSearch" placeholder="Search courses, topics, keywords..." data-i18n-placeholder="courses_hub.search_placeholder" onkeyup="filterCourses()">
         </div>
         <div class="cat-pills">
-          <span class="cat-pill active" onclick="filterCategory('all', this)">Tất cả</span>
-          <span class="cat-pill" onclick="filterCategory('programming', this)">Lập trình</span>
-          <span class="cat-pill" onclick="filterCategory('ai', this)">AI & Automation</span>
+          <span class="cat-pill active" onclick="filterCategory('all', this)" data-i18n="courses_hub.cat_all">All</span>
+          <span class="cat-pill" onclick="filterCategory('programming', this)" data-i18n="courses_hub.cat_prog">Programming</span>
+          <span class="cat-pill" onclick="filterCategory('ai', this)" data-i18n="courses_hub.cat_ai">AI & Automation</span>
         </div>
       </div>
     </section>
@@ -144,40 +159,40 @@
     <section class="courses-grid" id="coursesGrid">
       
       <!-- Course 1: Python -->
-      <article class="course-card" data-category="programming" data-title="lập trình python cơ bản nâng cao">
+      <article class="course-card" data-category="programming" data-title="python programming lap trinh python co ban nang cao data structures oop pandas numpy">
         <div class="card-top">
           <div class="card-tags">
             <span class="tag tag-blue">Python Core</span>
-            <span class="tag tag-cyan">Lập Trình</span>
+            <span class="tag tag-cyan" data-i18n="courses_hub.c1_tag_prog">Programming</span>
           </div>
           <div class="course-icon-title">
             <div class="course-icon">🐍</div>
-            <h2 class="course-title">Lập Trình Python</h2>
+            <h2 class="course-title" data-i18n="courses_hub.c1_title">Python Programming</h2>
           </div>
-          <p class="course-desc">
-            Nền tảng lập trình Python từ cú pháp cơ bản, cấu trúc dữ liệu, lập trình hướng đối tượng (OOP) đến xử lý dữ liệu với Pandas/NumPy và tự động hóa công việc.
+          <p class="course-desc" data-i18n="courses_hub.c1_desc">
+            Master Python programming from core syntax, data structures, and object-oriented programming (OOP) to data analysis with Pandas/NumPy and workflow automation.
           </p>
         </div>
         <div>
           <div class="card-meta">
             <div class="meta-item">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-              <span>12 Tuần (45 Tiết)</span>
+              <span data-i18n="courses_hub.c1_duration">12 Weeks (45 Periods)</span>
             </div>
             <div class="meta-item">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-              <span>9 Chương</span>
+              <span data-i18n="courses_hub.c1_chapters">9 Chapters</span>
             </div>
           </div>
           <a href="courses/python-programming.html" class="btn-course">
-            <span>Xem Bài Giảng</span>
+            <span data-i18n="courses_hub.c1_btn">View Course</span>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
           </a>
         </div>
       </article>
 
       <!-- Course 2: Claude Code Mastery -->
-      <article class="course-card" data-category="ai" data-title="claude code mastery for developers ai agent coding prompt engineering">
+      <article class="course-card" data-category="ai" data-title="claude code mastery for developers ai agent coding prompt engineering harness taskflow">
         <div class="card-top">
           <div class="card-tags">
             <span class="tag tag-purple">AI Agentic Coding</span>
@@ -185,25 +200,25 @@
           </div>
           <div class="course-icon-title">
             <div class="course-icon">⚡</div>
-            <h2 class="course-title">Claude Code Mastery for Developers</h2>
+            <h2 class="course-title" data-i18n="courses_hub.c2_title">Claude Code Mastery for Developers</h2>
           </div>
-          <p class="course-desc">
-            Bứt phá hiệu suất lập trình với Claude Code, làm chủ kỹ thuật Prompt Engineering chuyên sâu, xây dựng AI Agentic Workflows và tự động hóa quy trình dev.
+          <p class="course-desc" data-i18n="courses_hub.c2_desc">
+            Supercharge your developer productivity with Claude Code, master advanced prompt engineering, build autonomous AI agentic workflows, and automate engineering lifecycles.
           </p>
         </div>
         <div>
           <div class="card-meta">
             <div class="meta-item">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-              <span>8 Tuần (30 Tiết)</span>
+              <span data-i18n="courses_hub.c2_duration">8 Weeks (30 Periods)</span>
             </div>
             <div class="meta-item">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-              <span>6 Module</span>
+              <span data-i18n="courses_hub.c2_modules">6 Modules</span>
             </div>
           </div>
           <a href="courses/claude-code-mastery.html" class="btn-course">
-            <span>Xem Bài Giảng</span>
+            <span data-i18n="courses_hub.c2_btn">View Course</span>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
           </a>
         </div>
@@ -215,18 +230,21 @@
   <!-- ============ FOOTER ============ -->
   <footer>
     <div class="container">
-      <p>© 2026 ThS. Cao Thanh Phú. Tất cả quyền được bảo lưu. | Start small, stay consistent.</p>
+      <p>© 2026 <span data-i18n="nav.brand_title">Cao Thanh Phu, M.Sc.</span> <span data-i18n="footer.rights">All rights reserved. | Start small, stay consistent.</span></p>
     </div>
   </footer>
 
   <!-- ============ SCRIPT ============ -->
+  <!-- Multi-language i18n support -->
+  <script src="js/i18n.js"></script>
   <script>
     function filterCourses() {
       const query = document.getElementById('courseSearch').value.toLowerCase();
       const cards = document.querySelectorAll('.course-card');
       cards.forEach(card => {
         const title = card.getAttribute('data-title').toLowerCase();
-        if (title.includes(query)) {
+        const textContent = card.innerText.toLowerCase();
+        if (title.includes(query) || textContent.includes(query)) {
           card.style.display = 'flex';
         } else {
           card.style.display = 'none';

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Claude Code Mastery — Khóa đào tạo cho lập trình viên</title>
+<title data-i18n-title="cc_course.meta_title">Claude Code Mastery — Professional Developer Workshop</title>
 <style>
 :root{
   --ink:#1F1E1D; --ink2:#2B2927; --paper:#FFFFFF; --text:#2A2826;
@@ -91,6 +91,14 @@ td.m{color:var(--accent-d);font-weight:700;white-space:nowrap}
 .agenda.lab .time{background:var(--accent)}
 .agenda h4{font-size:16px;margin-bottom:6px}
 footer{margin-left:250px;padding:26px 48px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
+
+/* Language Switcher */
+.lang-switch{ display:inline-flex; align-items:center; gap:2px; background: rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.12); padding: 2px 5px; border-radius: 999px; font-size:11px; font-weight:600; }
+.lang-btn{ background: transparent; border:none; color: #B9B3AC; padding: 3px 6px; border-radius: 999px; cursor: pointer; font-size: 11px; font-weight: 700; transition: all .2s; line-height: 1; letter-spacing: .02em; }
+.lang-btn:hover{ color: #fff; }
+.lang-btn.active{ background: var(--accent); color: #fff; box-shadow: 0 2px 6px rgba(217,119,87,.4); }
+.lang-sep{ color: rgba(255,255,255,.25); font-size: 10px; user-select: none; }
+
 @media(max-width:860px){
   .sidebar{position:static;width:100%;bottom:auto;padding:16px 0}
   main,footer{margin-left:0;padding:26px 20px}
@@ -101,18 +109,25 @@ footer{margin-left:250px;padding:26px 48px;color:var(--muted);font-size:13px;bor
 <body>
 <aside class="sidebar">
   <div class="brand">
-    <a href="../courses.html" style="color:#B9B3AC;font-size:12px;text-decoration:none;display:inline-block;margin-bottom:8px;">← Danh sách môn học</a>
-    <div class="kicker">KHÓA ĐÀO TẠO</div>
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+      <a href="../courses.html" style="color:#B9B3AC;font-size:12px;text-decoration:none;display:inline-block;" data-i18n="cc_course.back_link">← Back to Courses</a>
+      <div class="lang-switch" id="langSwitch" aria-label="Language Switcher">
+        <button type="button" class="lang-btn active" data-lang="en" aria-label="English" aria-pressed="true">EN</button>
+        <span class="lang-sep">/</span>
+        <button type="button" class="lang-btn" data-lang="vi" aria-label="Tiếng Việt" aria-pressed="false">VI</button>
+      </div>
+    </div>
+    <div class="kicker" data-i18n="cc_course.sidebar_kicker">WORKSHOP TRAINING</div>
     <h1>Claude Code Mastery</h1>
   </div>
   <nav class="nav">
-    <a href="#home" data-page="home" class="active">Tổng quan khóa học</a>
-    <a href="#taskflow" data-page="taskflow">Dự án TaskFlow</a>
-    <div class="group">4 BUỔI WORKSHOP</div>
-    <a href="#w1" data-page="w1">Buổi 1 — Nền tảng Agentic</a>
-    <a href="#w2" data-page="w2">Buổi 2 — Context &amp; Memory</a>
-    <a href="#w3" data-page="w3">Buổi 3 — Mở rộng hệ thống</a>
-    <a href="#w4" data-page="w4">Buổi 4 — Harness Engineering</a>
+    <a href="#home" data-page="home" class="active" data-i18n="cc_course.nav_home">Course Overview</a>
+    <a href="#taskflow" data-page="taskflow" data-i18n="cc_course.nav_taskflow">TaskFlow Project</a>
+    <div class="group" data-i18n="cc_course.nav_group">4 WORKSHOP SESSIONS</div>
+    <a href="#w1" data-page="w1" data-i18n="cc_course.nav_w1">Session 1 — Agentic Fundamentals</a>
+    <a href="#w2" data-page="w2" data-i18n="cc_course.nav_w2">Session 2 — Context &amp; Memory</a>
+    <a href="#w3" data-page="w3" data-i18n="cc_course.nav_w3">Session 3 — System Extensibility</a>
+    <a href="#w4" data-page="w4" data-i18n="cc_course.nav_w4">Session 4 — Harness Engineering</a>
   </nav>
 </aside>
 <main>
@@ -120,62 +135,62 @@ footer{margin-left:250px;padding:26px 48px;color:var(--muted);font-size:13px;bor
 <div class="page active" id="pg-home">
   <div class="hero">
     <div class="kick">CLAUDE CODE MASTERY FOR DEVELOPERS</div>
-    <h2>Làm chủ AI Agent<br>trong công việc lập trình</h2>
-    <p>Khóa workshop 4 buổi × 2 giờ: từ tư duy Agentic Coding, quản lý context, mở rộng hệ thống, đến xây guardrails chuẩn enterprise — 75% thời lượng là thực hành trực tiếp.</p>
+    <h2 data-i18n-html="cc_course.hero_sub">Master AI Agents<br>in Daily Software Development</h2>
+    <p data-i18n="cc_course.hero_lead">4 sessions × 2.0 hours: from agentic mindset, context window optimization, system extensibility, to enterprise-grade guardrails — 75% hands-on lab time.</p>
     <div class="chips" style="margin-top:18px">
-      <span class="chip orange">4 buổi × 2.0 giờ</span>
-      <span class="chip">0.5h lý thuyết + 1.5h lab mỗi buổi</span>
-      <span class="chip">Thực hành trên dự án thật</span>
+      <span class="chip orange" data-i18n="cc_course.chip_time">4 sessions × 2.0 hours</span>
+      <span class="chip" data-i18n="cc_course.chip_format">0.5h theory + 1.5h lab per session</span>
+      <span class="chip" data-i18n="cc_course.chip_project">Hands-on with real repo</span>
     </div>
   </div>
 
   <section>
-    <div class="kick">Mục tiêu</div>
-    <h3>Sau khóa học, bạn sẽ làm chủ</h3>
+    <div class="kick" data-i18n="cc_course.obj_section">Target Outcomes</div>
+    <h3 data-i18n="cc_course.obj_heading">What You Will Master</h3>
     <div class="grid g2">
-      <div class="card"><h4 class="acc">1. Tư duy Agentic Coding</h4><p>Hiểu cách tương tác và điều khiển một AI Agent có khả năng tự gọi công cụ và chạy vòng lặp sửa mã nguồn — chuyển từ người gõ code sang vai trò Kiến trúc sư / PM.</p></div>
-      <div class="card"><h4 class="acc">2. Quản lý Context hiệu quả</h4><p>Làm chủ kỹ thuật điều tiết token, context window và cấu hình bộ nhớ bền vững qua CLAUDE.md.</p></div>
-      <div class="card"><h4 class="acc">3. Mở rộng năng lực hệ thống</h4><p>Áp dụng đúng 6 cơ chế mở rộng (Skill, Subagent, MCP, Hook, Custom Command, Plugin) bằng Ma trận quyết định.</p></div>
-      <div class="card"><h4 class="acc">4. Tích hợp thực tế &amp; Guardrails</h4><p>Tự xây kịch bản tự động hóa, kết nối API ngoài, và thiết kế quy trình tất định ép chất lượng code theo nguyên lý Harness Engineering.</p></div>
+      <div class="card"><h4 class="acc" data-i18n="cc_course.obj1_title">1. Agentic Coding Mindset</h4><p data-i18n="cc_course.obj1_desc">Learn how to steer and collaborate with an autonomous AI agent capable of invoking tools and self-correcting code in an execution loop — shifting your role from coder to Architect / Tech Lead.</p></div>
+      <div class="card"><h4 class="acc" data-i18n="cc_course.obj2_title">2. High-Efficiency Context Management</h4><p data-i18n="cc_course.obj2_desc">Master token pruning, context window discipline, and persistent repository memory through CLAUDE.md.</p></div>
+      <div class="card"><h4 class="acc" data-i18n="cc_course.obj3_title">3. System Extensibility</h4><p data-i18n="cc_course.obj3_desc">Leverage 6 extension mechanisms (Skills, Subagents, MCP, Hooks, Custom Commands, Plugins) using a structured Decision Matrix.</p></div>
+      <div class="card"><h4 class="acc" data-i18n="cc_course.obj4_title">4. Enterprise Guardrails &amp; Harnessing</h4><p data-i18n="cc_course.obj4_desc">Build deterministic verification pipelines, external tool connections, and enforce code quality via Harness Engineering principles.</p></div>
     </div>
   </section>
 
   <section>
-    <div class="kick">Lộ trình</div>
-    <h3>Hành trình 4 buổi</h3>
+    <div class="kick" data-i18n="cc_course.journey_kicker">Curriculum Journey</div>
+    <h3 data-i18n="cc_course.journey_heading">The 4-Session Road</h3>
     <div class="grid g2">
-      <div class="card"><h4><span class="stat">B1</span> · Nền tảng Agentic Coding</h4><p>Cài đặt môi trường, hiểu Vòng lặp Agentic (Context → Act → Verify), và tận mắt xem agent tự sửa bug thật. <em>Bạn học cách <strong>chỉ huy</strong> một agent.</em></p></div>
-      <div class="card"><h4><span class="stat">B2</span> · Context &amp; Memory</h4><p>Chống phình context window, 3 lệnh /context /compact /clear, chọn lọc bằng @ và viết CLAUDE.md. <em>Bạn học cách <strong>nuôi</strong> agent.</em></p></div>
-      <div class="card"><h4><span class="stat">B3</span> · Mở rộng hệ thống</h4><p>6 cơ chế mở rộng và Ma trận quyết định; tự tay xây Skill, Custom Command và giao việc cho Subagent. <em>Bạn học cách <strong>mở rộng</strong> agent.</em></p></div>
-      <div class="card"><h4><span class="stat">B4</span> · Harness Engineering</h4><p>Nguyên tắc Ratchet, kiến trúc guardrail 4 lớp, hook tất định và vòng review tự động. <em>Bạn học cách <strong>tin</strong> agent.</em></p></div>
+      <div class="card"><h4 data-i18n-html="cc_course.b1_title"><span class="stat">B1</span> · Agentic Coding Fundamentals</h4><p data-i18n-html="cc_course.b1_desc">Environment setup, mastering the Agentic Loop (Context → Act → Verify), and observing the agent self-heal real repository bugs. <em>Learn to <strong>command</strong> the agent.</em></p></div>
+      <div class="card"><h4 data-i18n-html="cc_course.b2_title"><span class="stat">B2</span> · Context &amp; Memory</h4><p data-i18n-html="cc_course.b2_desc">Prevent context bloat, utilize /context /compact /clear, target files with @, and author robust CLAUDE.md configs. <em>Learn to <strong>maintain</strong> the agent.</em></p></div>
+      <div class="card"><h4 data-i18n-html="cc_course.b3_title"><span class="stat">B3</span> · System Extensibility</h4><p data-i18n-html="cc_course.b3_desc">6 extensibility mechanisms and Decision Matrix; build Skills, Custom Commands, and delegate tasks to Subagents. <em>Learn to <strong>scale</strong> the agent.</em></p></div>
+      <div class="card"><h4 data-i18n-html="cc_course.b4_title"><span class="stat">B4</span> · Harness Engineering</h4><p data-i18n-html="cc_course.b4_desc">The Ratchet principle, 4-layer guardrail architecture, deterministic hooks, and automated review loops. <em>Learn to <strong>trust</strong> the agent.</em></p></div>
     </div>
   </section>
 
   <section>
-    <div class="kick">Giảng viên</div>
-    <h3>Cao Thành Phú</h3>
+    <div class="kick" data-i18n="cc_course.instructor_kicker">Instructor</div>
+    <h3>Cao Thanh Phu</h3>
     <p><strong>Subject Matter Expert — TMA Solutions</strong> · M.Sc. Computer Science</p>
     <div class="grid g3" style="max-width:900px">
-      <div class="card"><span class="stat">20+</span><p>năm phát triển phần mềm</p></div>
-      <div class="card"><span class="stat">17+</span><p>năm senior full-stack .NET &amp; SQL Server</p></div>
-      <div class="card"><span class="stat">15+</span><p>năm quản lý dự án &amp; phân tích nghiệp vụ</p></div>
+      <div class="card"><span class="stat">20+</span><p>years in software engineering</p></div>
+      <div class="card"><span class="stat">17+</span><p>years senior full-stack .NET &amp; SQL Server</p></div>
+      <div class="card"><span class="stat">15+</span><p>years in technical leadership &amp; product architecture</p></div>
     </div>
     <ul class="clean">
       <li><strong>Core stack:</strong> C#, ASP.NET Core, Entity Framework, LINQ, RESTful APIs, Microservices, SQL Server</li>
-      <li><strong>Domain:</strong> 12+ năm hệ thống sàn giao dịch Vàng &amp; FX (FinTech) · 5+ năm lập trình Blockchain</li>
-      <li><strong>Chứng chỉ:</strong> IBM AI Engineering Specialization (Coursera / IBM)</li>
-      <li><strong>Liên hệ:</strong> linkedin.com/in/ctphu · caothanhphu@gmail.com</li>
+      <li><strong>Domain:</strong> 12+ years in Gold &amp; FX trading systems (FinTech) · 5+ years in Blockchain development</li>
+      <li><strong>Certification:</strong> IBM AI Engineering Specialization (Coursera / IBM)</li>
+      <li><strong>Contact:</strong> linkedin.com/in/ctphu · caothanhphu@gmail.com</li>
     </ul>
   </section>
 
   <section>
-    <div class="kick">Chuẩn bị</div>
-    <h3>Trước khi vào Buổi 1</h3>
+    <div class="kick" data-i18n="cc_course.prep_kicker">Prerequisites</div>
+    <h3 data-i18n="cc_course.prep_heading">Before Session 1</h3>
     <ul class="clean">
-      <li>Laptop cài <strong>Node.js 18+</strong> (kiểm tra bằng <code>node --version</code>)</li>
-      <li>Tài khoản Anthropic để đăng nhập Claude Code ở lần chạy đầu</li>
-      <li>Nhận repo thực hành <strong>TaskFlow</strong> từ giảng viên (zip hoặc git clone) — xem trang "Dự án TaskFlow"</li>
-      <li>Chạy thử <code>npm install</code> và <code>npm test</code> trong repo: thấy <strong>3 test fail là ĐÚNG</strong> (bug cài sẵn cho bài học)</li>
+      <li>Laptop with <strong>Node.js 18+</strong> installed (verify with <code>node --version</code>)</li>
+      <li>Anthropic account to authenticate Claude Code on first launch</li>
+      <li>Receive the <strong>TaskFlow</strong> hands-on repository from instructor (zip or git clone) — see "TaskFlow Project" tab</li>
+      <li>Run <code>npm install</code> and <code>npm test</code>: seeing <strong>3 test failures is EXPECTED</strong> (intentional bugs planted for learning)</li>
     </ul>
   </section>
 </div>
@@ -703,7 +718,7 @@ npx eslint "$FILE" || <span class="o">exit 2</span>
 </div>
 
 </main>
-<footer>Claude Code Mastery — Khóa đào tạo nội bộ · Giảng viên: Cao Thành Phú (TMA Solutions) · linkedin.com/in/ctphu</footer>
+<footer data-i18n="cc_course.footer">Claude Code Mastery — Internal Training Workshop · Instructor: Cao Thanh Phu, M.Sc. · linkedin.com/in/ctphu</footer>
 <script>
 (function(){
   var links=document.querySelectorAll('.nav a[data-page]');
@@ -720,5 +735,6 @@ npx eslint "$FILE" || <span class="o">exit 2</span>
   if(location.hash)show(location.hash.replace('#',''));
 })();
 </script>
+<script src="../js/i18n.js"></script>
 </body>
 </html>
