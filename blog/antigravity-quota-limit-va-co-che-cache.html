@@ -196,6 +196,8 @@
     .toc {
       position: sticky;
       top: 84px;
+      max-height: calc(100vh - 108px);
+      overflow-y: auto;
       background: var(--bg-elev);
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -216,8 +218,9 @@
       padding: 0;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 3px;
     }
+    .toc li { margin-bottom: 0; }
     .toc a {
       display: block;
       text-decoration: none;
@@ -225,8 +228,8 @@
       font-size: 0.86rem;
       line-height: 1.4;
       padding: 6px 10px;
-      border-radius: 8px;
-      border-left: 2px solid transparent;
+      border-radius: 0 8px 8px 0;
+      border-left: 3px solid transparent;
       transition: all 0.18s ease;
     }
     .toc a:hover {
@@ -412,6 +415,8 @@
       color: var(--text);
     }
     tr:last-child td { border-bottom: none; }
+    section[id], footer[id], h2[id], h3[id], div[id] { scroll-margin-top: 88px; }
+    #tom-tat th:nth-child(2), #tom-tat td:nth-child(2) { white-space: nowrap; }
 
     /* Trap Cards Grid */
     .trap-grid {
@@ -694,7 +699,7 @@
 
     @media (max-width: 960px) {
       .shell { grid-template-columns: 1fr; gap: 24px; }
-      .toc { position: static; }
+      .toc { position: static; max-height: none; overflow-y: visible; }
       .trap-grid { grid-template-columns: 1fr; }
       .sim-controls { grid-template-columns: 1fr; }
       .plan-tabs { grid-template-columns: 1fr; }
@@ -727,7 +732,7 @@
     <aside class="toc" aria-label="Mục lục">
       <p class="toc-title">Mục lục bài viết</p>
       <ul>
-        <li><a href="#tldr">Tóm tắt nhanh (TL;DR)</a></li>
+        <li><a href="#tom-tat">Tóm tắt nhanh</a></li>
         <li><a href="#kha-thi-khong">1. Đổi tài khoản có khả thi không?</a></li>
         <li><a href="#bon-cai-bay">4 cái bẫy chí mạng</a></li>
         <li><a href="#co-che-cache">2. Cơ chế Cache 2 tầng</a></li>
@@ -769,8 +774,8 @@
           <p style="margin:0;">Đang code dở thì Google Antigravity báo chạm <strong>limit 5 giờ</strong> (hoặc <strong>limit tuần</strong>). Nếu có tài khoản khác, chỉ cần <strong>Sign-out rồi Sign-in</strong> xong tiếp tục công việc thì có được không? Và cơ chế cache của Antigravity hoạt động như thế nào?</p>
         </div>
 
-        <section id="tldr">
-          <h2>Tóm tắt nhanh (TL;DR)</h2>
+        <section id="tom-tat">
+          <h2>Tóm tắt nhanh</h2>
           <div class="table-wrap">
             <table>
               <thead>
@@ -1316,22 +1321,43 @@ console.log(JSON.stringify({
       window.addEventListener('scroll', updateProgress, { passive: true });
       updateProgress();
 
-      // Active TOC highlight
+      // Active TOC highlight (deterministic scroll spy — works for tall sections & nested anchors)
       const tocLinks = Array.from(document.querySelectorAll('.toc a'));
-      const sections = tocLinks
-        .map(function (a) { return document.querySelector(a.getAttribute('href')); })
+      const tocTargets = tocLinks
+        .map(function (a) {
+          const el = document.querySelector(a.getAttribute('href'));
+          return el ? { id: a.getAttribute('href'), el: el } : null;
+        })
         .filter(Boolean);
-      const observer = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            const id = '#' + entry.target.id;
-            tocLinks.forEach(function (link) {
-              link.classList.toggle('active', link.getAttribute('href') === id);
-            });
+
+      let tocTicking = false;
+      function updateActiveToc() {
+        tocTicking = false;
+        if (!tocTargets.length) return;
+        const offset = 120;
+        let activeId = tocTargets[0].id;
+        const atBottom = (window.innerHeight + window.scrollY) >= (document.documentElement.scrollHeight - 24);
+        if (atBottom) {
+          activeId = tocTargets[tocTargets.length - 1].id;
+        } else {
+          for (let i = 0; i < tocTargets.length; i++) {
+            if (tocTargets[i].el.getBoundingClientRect().top <= offset) {
+              activeId = tocTargets[i].id;
+            }
           }
+        }
+        tocLinks.forEach(function (link) {
+          link.classList.toggle('active', link.getAttribute('href') === activeId);
         });
-      }, { rootMargin: '-20% 0px -68% 0px', threshold: 0.05 });
-      sections.forEach(function (sec) { observer.observe(sec); });
+      }
+      window.addEventListener('scroll', function () {
+        if (!tocTicking) {
+          tocTicking = true;
+          window.requestAnimationFrame(updateActiveToc);
+        }
+      }, { passive: true });
+      window.addEventListener('hashchange', updateActiveToc);
+      updateActiveToc();
 
       // Lightbox for images
       const lightbox = document.getElementById('lightbox');

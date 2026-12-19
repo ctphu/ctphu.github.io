@@ -153,6 +153,8 @@
     /* Sticky TOC */
     .toc {
       position: sticky; top: 86px;
+      max-height: calc(100vh - 108px);
+      overflow-y: auto;
       background: color-mix(in srgb, var(--bg-card) 86%, transparent);
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -163,10 +165,11 @@
       font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em;
       font-weight: 800; color: var(--brand-2); margin: 0 0 12px;
     }
-    .toc ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+    .toc ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+    .toc li { margin-bottom: 0; }
     .toc a {
       display: block; color: var(--text-dim); font-size: 0.85rem; line-height: 1.4;
-      padding: 6px 10px; border-radius: 8px; border-left: 2px solid transparent;
+      padding: 6px 10px; border-radius: 0 8px 8px 0; border-left: 3px solid transparent;
       transition: all 0.16s ease;
     }
     .toc a:hover { color: var(--text); text-decoration: none; background: color-mix(in srgb, var(--brand) 10%, transparent); }
@@ -265,6 +268,8 @@
       font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em;
     }
     tr:last-child td { border-bottom: none; }
+    section[id], footer[id], h2[id], h3[id], div[id] { scroll-margin-top: 88px; }
+    #summary th:nth-child(2), #summary td:nth-child(2) { white-space: nowrap; }
 
     /* Trap grid */
     .trap-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 22px 0; }
@@ -383,7 +388,7 @@
 
     @media (max-width: 960px) {
       .shell { grid-template-columns: 1fr; gap: 24px; }
-      .toc { position: static; }
+      .toc { position: static; max-height: none; overflow-y: visible; }
       .trap-grid, .sim-controls, .plan-tabs { grid-template-columns: 1fr; }
     }
   </style>
@@ -414,7 +419,7 @@
     <aside class="toc" aria-label="Table of contents">
       <p class="toc-title">On this page</p>
       <ul>
-        <li><a href="#tldr">TL;DR</a></li>
+        <li><a href="#summary">Quick Summary</a></li>
         <li><a href="#account-switching">1. Switching Accounts?</a></li>
         <li><a href="#four-traps">The 4 Hidden Traps</a></li>
         <li><a href="#two-layer-cache">2. Two-Layer Caching</a></li>
@@ -457,8 +462,8 @@
           <p style="margin:0;">You're deep into debugging when Google Antigravity hits your <strong>5-hour</strong> (or <strong>weekly</strong>) quota limit. If you have another account, can you simply <strong>sign out, sign in with the other account</strong>, and pick up where you left off — and how does Antigravity's cache actually work?</p>
         </div>
 
-        <section id="tldr">
-          <h2>TL;DR</h2>
+        <section id="summary">
+          <h2>Quick Summary</h2>
           <div class="table-wrap">
             <table>
               <thead>
@@ -1002,22 +1007,43 @@ console.log(JSON.stringify({
       window.addEventListener('scroll', updateProgress, { passive: true });
       updateProgress();
 
-      // Active TOC highlight
+      // Active TOC highlight (deterministic scroll spy — works for tall sections & nested anchors)
       const tocLinks = Array.from(document.querySelectorAll('.toc a'));
-      const sections = tocLinks
-        .map(function (a) { return document.querySelector(a.getAttribute('href')); })
+      const tocTargets = tocLinks
+        .map(function (a) {
+          const el = document.querySelector(a.getAttribute('href'));
+          return el ? { id: a.getAttribute('href'), el: el } : null;
+        })
         .filter(Boolean);
-      const observer = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            const id = '#' + entry.target.id;
-            tocLinks.forEach(function (link) {
-              link.classList.toggle('active', link.getAttribute('href') === id);
-            });
+
+      let tocTicking = false;
+      function updateActiveToc() {
+        tocTicking = false;
+        if (!tocTargets.length) return;
+        const offset = 120;
+        let activeId = tocTargets[0].id;
+        const atBottom = (window.innerHeight + window.scrollY) >= (document.documentElement.scrollHeight - 24);
+        if (atBottom) {
+          activeId = tocTargets[tocTargets.length - 1].id;
+        } else {
+          for (let i = 0; i < tocTargets.length; i++) {
+            if (tocTargets[i].el.getBoundingClientRect().top <= offset) {
+              activeId = tocTargets[i].id;
+            }
           }
+        }
+        tocLinks.forEach(function (link) {
+          link.classList.toggle('active', link.getAttribute('href') === activeId);
         });
-      }, { rootMargin: '-20% 0px -68% 0px', threshold: 0.05 });
-      sections.forEach(function (sec) { observer.observe(sec); });
+      }
+      window.addEventListener('scroll', function () {
+        if (!tocTicking) {
+          tocTicking = true;
+          window.requestAnimationFrame(updateActiveToc);
+        }
+      }, { passive: true });
+      window.addEventListener('hashchange', updateActiveToc);
+      updateActiveToc();
 
       // Lightbox
       const lightbox = document.getElementById('lightbox');
