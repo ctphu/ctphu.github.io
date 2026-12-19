@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hết limit 5h / tuần trên Antigravity: Đổi tài khoản có khả thi? Giải mã cơ chế Cache 2 tầng</title>
+  <meta name="description" content="Phân tích kỹ thuật về việc Sign-out/Sign-in đổi tài khoản khi hết limit 5h hoặc limit tuần trên Google Antigravity, cơ chế Cache 2 tầng, bài toán Cache Miss và playbook xử lý chuẩn." />
+  <meta name="author" content="Cao Thanh Phú" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E🤖%3C/text%3E%3C/svg%3E" />
+
+  <!-- Open Graph / Social -->
+  <meta property="og:title" content="Hết limit 5h / tuần trên Antigravity: Đổi tài khoản có khả thi? Giải mã cơ chế Cache 2 tầng" />
+  <meta property="og:description" content="Phân tích kỹ thuật về việc Sign-out/Sign-in đổi tài khoản khi hết limit 5h hoặc limit tuần trên Google Antigravity, cơ chế Cache 2 tầng, bài toán Cache Miss và playbook xử lý chuẩn." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://ctphu.github.io/blog/antigravity-quota-limit-va-co-che-cache.html" />
+  <meta property="og:image" content="https://ctphu.github.io/blog/images/antigravity-quota-cache/01-hero-cover.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #080c18;
+      --bg-elev: #0f1629;
+      --bg-card: #121a30;
+      --bg-code: #0b1120;
+      --text: #e6ecfa;
+      --text-muted: #9aa8c7;
+      --border: rgba(148, 163, 184, 0.16);
+      --accent: #22d3ee;
+      --accent-2: #a78bfa;
+      --good: #10b981;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      --radius: 16px;
+      --max-w: 1220px;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f6f8fc;
+      --bg-elev: #ffffff;
+      --bg-card: #ffffff;
+      --bg-code: #0f172a;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: rgba(15, 23, 42, 0.11);
+      --accent: #0891b2;
+      --accent-2: #6d28d9;
+      --good: #059669;
+      --warn: #d97706;
+      --bad: #dc2626;
+      --shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(167, 139, 250, 0.11), transparent 36%),
+        radial-gradient(circle at 88% 4%, rgba(34, 211, 238, 0.10), transparent 34%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.72;
+      font-size: 16px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Reading progress bar */
+    .progress-wrap {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      z-index: 100;
+      background: transparent;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--good));
+      transition: width 0.08s linear;
+    }
+
+    /* Top Nav */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      backdrop-filter: blur(14px);
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .brand:hover { text-decoration: none; opacity: 0.92; }
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: linear-gradient(145deg, var(--accent), var(--accent-2));
+      box-shadow: var(--shadow);
+      font-size: 18px;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 0 12px var(--accent);
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .lang-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      background: color-mix(in srgb, var(--text) 6%, transparent);
+      border: 1px solid var(--border);
+      padding: 3px 5px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+    .lang-pill a, .lang-pill span {
+      padding: 4px 9px;
+      border-radius: 999px;
+      line-height: 1;
+      text-decoration: none;
+    }
+    .lang-pill .active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+    }
+    .lang-pill a { color: var(--text-muted); }
+    .lang-pill a:hover { color: var(--text); }
+    .btn-ghost {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+    .btn-ghost:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    /* Layout */
+    .shell {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 36px 24px 84px;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 40px;
+      align-items: start;
+    }
+
+    /* Sticky TOC */
+    .toc {
+      position: sticky;
+      top: 84px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 18px 16px;
+      box-shadow: var(--shadow);
+    }
+    .toc-title {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 800;
+      color: var(--accent);
+      margin: 0 0 12px;
+    }
+    .toc ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .toc a {
+      display: block;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      line-height: 1.4;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border-left: 2px solid transparent;
+      transition: all 0.18s ease;
+    }
+    .toc a:hover {
+      color: var(--text);
+      background: color-mix(in srgb, var(--accent) 8%, transparent);
+    }
+    .toc a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 10%, transparent);
+      font-weight: 600;
+    }
+
+    /* Article */
+    article {
+      min-width: 0;
+    }
+    .hero {
+      margin-bottom: 34px;
+    }
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tag {
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+      background: color-mix(in srgb, var(--accent) 10%, transparent);
+      color: var(--accent);
+    }
+    h1 {
+      font-size: clamp(1.9rem, 3.2vw, 2.75rem);
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+      margin: 0 0 14px;
+      font-weight: 800;
+    }
+    .subtitle {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      margin: 0 0 18px;
+      max-width: 68ch;
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    figure {
+      margin: 26px 0;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      cursor: zoom-in;
+      transition: transform 0.25s ease;
+    }
+    figure img:hover { transform: scale(1.01); }
+    figcaption {
+      padding: 11px 16px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      text-align: center;
+    }
+
+    h2 {
+      font-size: 1.55rem;
+      line-height: 1.28;
+      margin: 44px 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      scroll-margin-top: 86px;
+    }
+    h3 {
+      font-size: 1.16rem;
+      margin: 26px 0 10px;
+      color: var(--text);
+    }
+    p { margin: 0 0 16px; }
+    ul, ol { margin: 0 0 18px; padding-left: 22px; }
+    li { margin-bottom: 8px; }
+    code {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.86em;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: color-mix(in srgb, var(--accent-2) 13%, transparent);
+      color: var(--accent);
+    }
+    pre {
+      background: var(--bg-code);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      overflow-x: auto;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.86rem;
+      line-height: 1.6;
+      margin: 18px 0 22px;
+    }
+    pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+    }
+
+    /* Callouts */
+    .callout {
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin: 22px 0;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      background: var(--bg-elev);
+    }
+    .callout.warn {
+      border-left-color: var(--warn);
+      background: color-mix(in srgb, var(--warn) 7%, var(--bg-elev));
+    }
+    .callout.danger {
+      border-left-color: var(--bad);
+      background: color-mix(in srgb, var(--bad) 7%, var(--bg-elev));
+    }
+    .callout.good {
+      border-left-color: var(--good);
+      background: color-mix(in srgb, var(--good) 7%, var(--bg-elev));
+    }
+    .callout-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .callout.warn .callout-label { color: var(--warn); }
+    .callout.danger .callout-label { color: var(--bad); }
+    .callout.good .callout-label { color: var(--good); }
+    .callout .callout-label { color: var(--accent); }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 22px 0;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--bg-card);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 580px;
+      font-size: 0.92rem;
+    }
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: color-mix(in srgb, var(--accent) 8%, var(--bg-elev));
+      font-weight: 700;
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text);
+    }
+    tr:last-child td { border-bottom: none; }
+
+    /* Trap Cards Grid */
+    .trap-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin: 22px 0;
+    }
+    .trap-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 18px 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+    }
+    .trap-num {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--bad) 14%, transparent);
+      color: var(--bad);
+      margin-bottom: 8px;
+    }
+    .trap-card h4 {
+      margin: 0 0 8px;
+      font-size: 1.02rem;
+    }
+    .trap-card p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    /* Interactive Widget Box */
+    .widget {
+      background: var(--bg-elev);
+      border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--border));
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      margin: 28px 0;
+      box-shadow: var(--shadow);
+    }
+    .widget-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .widget-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .widget-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--accent-2) 18%, transparent);
+      color: var(--accent-2);
+    }
+    .sim-controls {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 18px;
+      margin-bottom: 20px;
+      align-items: end;
+    }
+    .control-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .control-group input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .seg-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 10px;
+    }
+    .seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .seg-btn.active {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 26%, transparent), color-mix(in srgb, var(--accent-2) 24%, transparent));
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    }
+
+    .bars {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .bar-row-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+    }
+    .bar-track {
+      width: 100%;
+      height: 18px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--text-muted) 16%, transparent);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .bar-fill.good { background: linear-gradient(90deg, #059669, #10b981); }
+    .bar-fill.bad { background: linear-gradient(90deg, #dc2626, #f97316); }
+    .bar-fill.cyan { background: linear-gradient(90deg, #0891b2, #22d3ee); }
+    .sim-note {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    /* Decision helper tabs */
+    .plan-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .plan-tab {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      padding: 11px 12px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: center;
+    }
+    .plan-tab:hover { border-color: var(--accent); color: var(--text); }
+    .plan-tab.active {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 12%, var(--bg-card));
+      color: var(--text);
+    }
+    .plan-panel {
+      display: none;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+    .plan-panel.active { display: block; }
+    .plan-panel h4 { margin: 0 0 8px; color: var(--accent); }
+    .plan-panel ol { margin-bottom: 0; }
+
+    /* Checklist */
+    .checklist {
+      list-style: none;
+      padding: 0;
+      margin: 18px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .checklist li {
+      margin: 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+    }
+    .checklist input[type="checkbox"] {
+      margin-top: 4px;
+      accent-color: var(--good);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Author card + Footer */
+    .author-card {
+      margin-top: 48px;
+      padding: 22px 24px;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 10%, var(--bg-card)), color-mix(in srgb, var(--accent-2) 8%, var(--bg-card)));
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .author-info h3 { margin: 0 0 4px; font-size: 1.08rem; }
+    .author-info p { margin: 0; font-size: 0.9rem; color: var(--text-muted); }
+    .author-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--text) 6%, transparent);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .pill:hover { border-color: var(--accent); text-decoration: none; }
+
+    /* Footer */
+    footer {
+      margin-top: 30px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(2, 6, 23, 0.88);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: min(1280px, 95vw);
+      max-height: 90vh;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+    }
+
+    @media (max-width: 960px) {
+      .shell { grid-template-columns: 1fr; gap: 24px; }
+      .toc { position: static; }
+      .trap-grid { grid-template-columns: 1fr; }
+      .sim-controls { grid-template-columns: 1fr; }
+      .plan-tabs { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-logo" aria-hidden="true">🤖</span>
+        <span>Cao Thanh Phú</span>
+      </a>
+      <div class="nav-actions">
+        <a class="btn-ghost" href="../blog.html" style="text-decoration:none;">← Blog</a>
+        <div class="lang-pill" aria-label="Chuyển ngôn ngữ">
+          <a href="./antigravity-quota-limit-and-caching.html" title="Read English version" onclick="try{localStorage.setItem('site_lang','en')}catch(e){}">EN</a>
+          <span class="active">VI</span>
+        </div>
+        <button class="btn-ghost" id="themeToggle" type="button" aria-label="Đổi giao diện sáng tối">
+          <span id="themeIcon">☀️</span><span id="themeLabel">Light</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="toc" aria-label="Mục lục">
+      <p class="toc-title">Mục lục bài viết</p>
+      <ul>
+        <li><a href="#tldr">Tóm tắt nhanh (TL;DR)</a></li>
+        <li><a href="#kha-thi-khong">1. Đổi tài khoản có khả thi không?</a></li>
+        <li><a href="#bon-cai-bay">4 cái bẫy chí mạng</a></li>
+        <li><a href="#co-che-cache">2. Cơ chế Cache 2 tầng</a></li>
+        <li><a href="#bai-toan-cache-miss">3. Mô phỏng cú sốc Cache Miss</a></li>
+        <li><a href="#idle-va-rewarm">Idle 1h &amp; cơ chế Re-warm</a></li>
+        <li><a href="#playbook">4. Playbook 5 cách xử lý chuẩn</a></li>
+        <li><a href="#smart-handoff">Quy trình Smart Handoff 4 bước</a></li>
+        <li><a href="#auto-handoff-hooks">Tự động hóa Handoff bằng Hooks</a></li>
+        <li><a href="#checklist">5. Checklist 7 thói quen giữ Cache</a></li>
+        <li><a href="#tai-lieu">Tài liệu tham khảo</a></li>
+      </ul>
+    </aside>
+
+    <main>
+      <article>
+        <section class="hero">
+          <div class="tags">
+            <span class="tag">Google Antigravity</span>
+            <span class="tag">Quota Limit</span>
+            <span class="tag">Prompt Caching</span>
+            <span class="tag">KV Cache</span>
+            <span class="tag">Thực chiến</span>
+          </div>
+          <h1>Hết limit 5h / tuần trên Antigravity: Sign-out rồi Sign-in đổi tài khoản có khả thi? Giải mã cơ chế Cache 2 tầng</h1>
+          <p class="subtitle">Phân tích kỹ thuật từ tài liệu chính thức, 4 cái bẫy ẩn khi chuyển account đột ngột, bài toán Cache Miss đốt quota gấp 10–15 lần và playbook xử lý chuẩn kỹ sư.</p>
+          <div class="meta">
+            <span>📅 19/12/2026</span>
+            <span>⏱️ ~9 phút đọc</span>
+            <span>🧪 Có công cụ mô phỏng Cache &amp; Quota tương tác</span>
+          </div>
+          <figure>
+            <img src="./images/antigravity-quota-cache/01-hero-cover.png" alt="Google Antigravity Quota Limit và cơ chế Cache" loading="eager" />
+            <figcaption>Đổi tài khoản khi chạm limit 5h/tuần trông có vẻ đơn giản, nhưng phía sau là bức tường cô lập Prompt Cache mà ít người để ý.</figcaption>
+          </figure>
+        </section>
+
+        <div class="callout">
+          <div class="callout-label">Câu hỏi thực tế</div>
+          <p style="margin:0;">Đang code dở thì Google Antigravity báo chạm <strong>limit 5 giờ</strong> (hoặc <strong>limit tuần</strong>). Nếu có tài khoản khác, chỉ cần <strong>Sign-out rồi Sign-in</strong> xong tiếp tục công việc thì có được không? Và cơ chế cache của Antigravity hoạt động như thế nào?</p>
+        </div>
+
+        <section id="tldr">
+          <h2>Tóm tắt nhanh (TL;DR)</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Câu hỏi</th>
+                  <th>Kết luận</th>
+                  <th>Điểm cốt lõi</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Sign-out → Sign-in đổi tài khoản có chạy được không?</strong></td>
+                  <td><strong style="color:var(--good)">Khả thi về kỹ thuật</strong></td>
+                  <td>Quota quản lý theo tài khoản trên server, không khóa cứng theo máy. Code, lịch sử SQLite local, artifacts và rules/skills đều nằm cục bộ.</td>
+                </tr>
+                <tr>
+                  <td><strong>Chat tiếp ngay vào thread dài trên account mới?</strong></td>
+                  <td><strong style="color:var(--bad)">KHÔNG nên</strong></td>
+                  <td>Server KV/Prompt Cache bị cô lập theo từng tài khoản. Account B sẽ bị <strong>Cache Miss 100%</strong>, prefill lạnh lại toàn bộ 120k–150k tokens → đốt gấp <strong>~10–15×</strong> quota.</td>
+                </tr>
+                <tr>
+                  <td><strong>Xoay vòng nhiều nick Free tự động để né limit?</strong></td>
+                  <td><strong style="color:var(--bad)">Rủi ro ToS</strong></td>
+                  <td>Tự động hóa xoay vòng tài khoản, chia sẻ/gom chung hoặc trích OAuth token ra ngoài runtime vi phạm ToS và có thể bị tạm khóa quyền truy cập Antigravity.</td>
+                </tr>
+                <tr>
+                  <td><strong>Cách chuyển giữa 2 account hợp pháp (vd: Cá nhân ↔ Công ty)?</strong></td>
+                  <td><strong style="color:var(--accent)">Smart Handoff</strong></td>
+                  <td><code>/compact</code> hoặc file <code>handoff.md</code> (~3k tokens) → tách Chrome profile → Sign-out/Sign-in → mở <strong>New Conversation</strong> trên account mới.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="kha-thi-khong">
+          <h2>1. Sign-out rồi Sign-in đổi tài khoản có khả thi không?</h2>
+          <p>Về mặt kỹ thuật thuần túy: <strong>CÓ</strong>. Ba cơ chế sau khiến việc đổi tài khoản trên cùng máy không làm mất công việc hiện tại của bạn:</p>
+          <ol>
+            <li><strong>Quota gắn theo tài khoản trên server:</strong> Mỗi request xác thực bằng OAuth/GAIA ID và trừ hạn mức của tài khoản đang đăng nhập, không khóa cứng theo hardware ID máy tính.</li>
+            <li><strong>Unified Auth Layer:</strong> Antigravity dùng một lớp xác thực thống nhất cho cả <strong>Antigravity App</strong>, <strong>Antigravity CLI (<code>agy</code>)</strong> và các <strong>IDE extensions</strong> (VS Code, JetBrains, Zed, Xcode, Eclipse...). Đổi một lần sẽ đồng bộ toàn bộ bề mặt local.</li>
+            <li><strong>Workspace và lịch sử lưu ở local:</strong> Mã nguồn trên ổ đĩa, lịch sử chat trong <strong>SQLite local</strong> (scoped theo thư mục <code>cwd</code>), các <strong>Artifacts</strong> (<code>brain/&lt;conversation-id&gt;/</code>), cùng Rules/Skills/MCP config đều nằm cục bộ.</li>
+          </ol>
+
+          <h3 id="bon-cai-bay">Nhưng có 4 cái bẫy chí mạng</h3>
+          <div class="trap-grid">
+            <div class="trap-card">
+              <span class="trap-num">BẪY #1 · HIỆU NĂNG &amp; QUOTA</span>
+              <h4>Cú sốc Cold Start — Cache Miss 100%</h4>
+              <p>Server KV/Prompt Cache bị cô lập nghiêm ngặt theo Account/Project/Org. Account B không đọc được cache của Account A → phải prefill lạnh lại toàn bộ thread dài 120k–150k tokens ngay ở tin nhắn đầu tiên.</p>
+            </div>
+            <div class="trap-card">
+              <span class="trap-num">BẪY #2 · GÓI CƯỚC</span>
+              <h4>Google One Family Group không cộng dồn</h4>
+              <p>Mời email phụ vào chung Google One Family không nhân đôi rổ quota độc lập như nhiều người nghĩ. Muốn có hạn mức tách biệt hoàn toàn, các tài khoản phải có gói độc lập riêng.</p>
+            </div>
+            <div class="trap-card">
+              <span class="trap-num">BẪY #3 · SESSION &amp; AUTH</span>
+              <h4>Mất phiên Cloud &amp; lỗi OAuth Bleed</h4>
+              <p>Cloud/Remote conversations gắn với tài khoản gốc nên không mở được ở Account B. Trình duyệt đang đăng nhập chung cả A &amp; B dễ dính nhầm session khi OAuth callback (cần tách Chrome profile).</p>
+            </div>
+            <div class="trap-card">
+              <span class="trap-num">BẪY #4 · PHÁP LÝ</span>
+              <h4>Ranh giới Terms of Service (ToS)</h4>
+              <p>Nghiêm cấm trích OAuth token ra tool bên thứ 3, biến harness thành raw model proxy, hoặc share/pool tài khoản. Tự động xoay vòng nhiều account Free để lách limit có thể bị tạm khóa Antigravity (có kênh kháng cáo, không ảnh hưởng Google Account tổng).</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="co-che-cache">
+          <h2>2. Giải mã cơ chế Cache 2 tầng của Google Antigravity</h2>
+          <p>Để hiểu tận gốc vấn đề quota, hãy tách rõ <strong>2 tầng cache</strong> hoàn toàn khác nhau: tầng lưu trữ/tối ưu ở máy local và tầng KV/Prompt Cache nóng trên server GPU/TPU.</p>
+
+          <figure>
+            <img src="./images/antigravity-quota-cache/02-two-layer-cache.png" alt="Kiến trúc Cache 2 tầng của Google Antigravity" />
+            <figcaption>Tầng 1 (Local Machine) giữ bền vững file &amp; cắt rác ngữ cảnh; Tầng 2 (Server KV Cache) lưu tạm ma trận Key-Value trên RAM GPU/TPU và bị cô lập theo từng tài khoản.</figcaption>
+          </figure>
+
+          <h3>Tầng 1: Local Persistence &amp; Context Hygiene ("Ổ cứng &amp; Dọn RAM")</h3>
+          <ul>
+            <li><strong>SQLite History theo workspace (<code>cwd</code>):</strong> Tránh ô nhiễm ngữ cảnh giữa các dự án khác nhau. Trên CLI, bạn có thể chạy <code>agy conversations compact</code> để khử trùng lặp metadata và thu hồi dung lượng đĩa (có backup trong <code>conversations_precompact/</code>).</li>
+            <li><strong>Artifacts bền vững trên đĩa:</strong> Kế hoạch triển khai, walkthrough, biểu đồ nằm thật trong <code>brain/&lt;conversation-id&gt;/</code> — sống sót qua cả <code>/compact</code> lẫn việc đổi tài khoản.</li>
+            <li><strong>Lazy-loaded MCP Tool Schemas:</strong> Full schema của các tool MCP được để trên đĩa và chỉ nạp khi agent thực sự cần gọi.</li>
+            <li><strong>Ngân sách Rules 20.000 tokens:</strong> Các always-on rules dùng chung ngân sách 20k tokens; file vượt ngưỡng sẽ tự hạ xuống con trỏ on-demand.</li>
+            <li><strong><code>@-mentions</code> &amp; <code>Quote</code>:</strong> Truyền đường dẫn file hoặc đúng đoạn code cần sửa thay vì dán cả file khổng lồ vào chat.</li>
+            <li><strong><code>/compact [focus]</code> &amp; <code>/btw</code>:</strong> <code>/compact</code> nén lịch sử cũ thành checkpoint có cấu trúc (ví dụ <code>182.4k → ~31.2k tokens</code>); <code>/btw</code> mở fork chỉ đọc để hỏi việc phụ mà không làm bẩn lịch sử chính hay phá cache.</li>
+          </ul>
+
+          <h3>Tầng 2: Server-side Prompt / KV Caching ("Bộ nhớ nóng trên GPU/TPU")</h3>
+          <p>Mỗi lần agent lặp vòng gọi tool, phần đầu của prompt gần như giống hệt lượt trước. Server lưu lại các <strong>Key-Value (KV) tensors</strong> trong bộ nhớ HBM/RAM để bỏ qua bước <em>prefill</em> nặng nề — nhưng chỉ khi <strong>chuỗi prefix khớp chính xác từ trái sang phải (token-exact)</strong>:</p>
+          <pre><code>[Tool Schemas] → [System Instructions] → [Always-on Rules] → [History Turn 1..N] → [User Prompt mới]
+|&lt;----------------------- PHẦN ĐƯỢC CACHE (Reuse KV) ------------------------&gt;| |&lt;-- Tính mới --&gt;|</code></pre>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Đặc điểm</th>
+                  <th>Gemini (Neon, Carbon, Helium, Hydrogen...)</th>
+                  <th>Claude (Sonnet / Opus thinking)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Cơ chế</strong></td>
+                  <td><strong>Implicit Prefix Caching</strong> (tự động ở backend)</td>
+                  <td><strong>Ephemeral Prompt Caching</strong> (cache breakpoints)</td>
+                </tr>
+                <tr>
+                  <td><strong>Thời gian sống (TTL)</strong></td>
+                  <td>Mặc định tối thiểu <strong>5 phút</strong>; <strong>best-effort tối đa lên tới 24h</strong> trên <strong>RAM volatile</strong> (dễ bị evict sớm khi tải cao)</td>
+                  <td><strong>TTL trượt 5 phút mặc định</strong> (API có tùy chọn <code>1h</code> với phí ghi ~2×; mỗi hit reset đồng hồ)</td>
+                </tr>
+                <tr>
+                  <td><strong>Chi phí đọc / ghi cache</strong></td>
+                  <td>Giảm sâu input đọc từ cache (thường ~75–95% tùy model/API tier)</td>
+                  <td>Đọc cache ~0.1× (rẻ hơn ~90%), ghi cache mới ~1.25× input gốc</td>
+                </tr>
+                <tr>
+                  <td><strong>Phạm vi cô lập</strong></td>
+                  <td>Cô lập theo <strong>Project / Account</strong></td>
+                  <td>Cô lập theo <strong>Workspace / Organization</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="bai-toan-cache-miss">
+          <h2>3. Mô phỏng cú sốc Cache Miss: Vì sao đổi Account đột ngột đốt quota gấp 10–15×?</h2>
+
+          <figure>
+            <img src="./images/antigravity-quota-cache/03-account-switch-cache-miss.png" alt="So sánh chi phí token giữa Warm Cache, Switch Account trực tiếp và Smart Handoff" />
+            <figcaption>So sánh trực quan trên hội thoại 120.000 tokens: chuyển trực tiếp sang Account B tạo ra một cú Cold Prefill khổng lồ.</figcaption>
+          </figure>
+
+          <div class="widget" aria-label="Công cụ mô phỏng cú sốc Cache Miss">
+            <div class="widget-header">
+              <h3 class="widget-title">🧮 Cache &amp; Quota Burn Simulator</h3>
+              <span class="widget-badge">Tương tác trực tiếp</span>
+            </div>
+            <div class="sim-controls">
+              <div class="control-group">
+                <label for="ctxRange">
+                  <span>Độ dài hội thoại hiện tại</span>
+                  <strong id="ctxValue" style="color:var(--accent)">120.000 tokens</strong>
+                </label>
+                <input id="ctxRange" type="range" min="10000" max="200000" step="5000" value="120000" />
+              </div>
+              <div class="control-group">
+                <label><span>Cơ chế cache của model</span></label>
+                <div class="seg-group" role="tablist">
+                  <button class="seg-btn active" type="button" data-model="claude">Claude (5-min TTL)</button>
+                  <button class="seg-btn" type="button" data-model="gemini">Gemini (Implicit)</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="bars">
+              <div>
+                <div class="bar-row-head">
+                  <span><strong>1. Giữ Account A</strong> (Warm Cache)</span>
+                  <strong id="valWarm" style="color:var(--good)">—</strong>
+                </div>
+                <div class="bar-track"><div class="bar-fill good" id="barWarm" style="width:10%"></div></div>
+              </div>
+              <div>
+                <div class="bar-row-head">
+                  <span><strong>2. Đổi sang Account B chat tiếp ngay</strong> (0% Hit · Cold Start)</span>
+                  <strong id="valCold" style="color:var(--bad)">—</strong>
+                </div>
+                <div class="bar-track"><div class="bar-fill bad" id="barCold" style="width:100%"></div></div>
+              </div>
+              <div>
+                <div class="bar-row-head">
+                  <span><strong>3. Smart Handoff</strong> (<code>/compact</code> ~3k summary → New Chat)</span>
+                  <strong id="valHandoff" style="color:var(--accent)">—</strong>
+                </div>
+                <div class="bar-track"><div class="bar-fill cyan" id="barHandoff" style="width:5%"></div></div>
+              </div>
+            </div>
+
+            <div class="sim-note" id="simNote">Đang tính toán...</div>
+          </div>
+
+          <div id="idle-va-rewarm" style="scroll-margin-top:86px; margin-top:30px;">
+            <h3>Hỏi xoáy đáp xoay: Nghỉ 1 tiếng quay lại có giống đổi Account? Sau lượt đầu Cache có được lưu lại không?</h3>
+            <div class="callout">
+              <div class="callout-label">Câu hỏi 1 · Nghỉ 1 giờ quay lại cùng Account A có bị mất sạch cache?</div>
+              <p>Phụ thuộc vào việc trong 1 giờ đó <strong>agent đang chạy hay đứng chờ (idle)</strong>:</p>
+              <ul style="margin-bottom:0;">
+                <li><strong>Agent tự chạy liên tục</strong> (vd <code>/goal</code>, mỗi bước tool-call &lt;5 phút): TTL trượt được gia hạn liên tục → quay lại ngay sau khi vừa dừng vài phút thì <strong>cache vẫn ấm (Warm Hit)</strong>.</li>
+                <li><strong>Session idle 1 giờ trên Claude:</strong> TTL trượt mặc định 5 phút (kể cả tùy chọn <code>1h</code> trên API cũng chạm ngưỡng hết hạn) → <strong>chắc chắn 100% Cache Miss</strong>, prefill lạnh lại y hệt đổi account.</li>
+                <li><strong>Session idle 1 giờ trên Gemini (Implicit Cache):</strong> Mặc định tối thiểu 5 phút, best-effort tối đa 24h trên RAM volatile → <strong>rất dễ bị evict khi server tải cao</strong> (hên-xui nếu cụm server rảnh). Khác với đổi sang Account B: dù chỉ cách nhau <strong>5 giây</strong>, Account B <strong>chắc chắn 100% Cache Miss</strong> do Account Isolation Wall.</li>
+              </ul>
+            </div>
+
+            <div class="callout good">
+              <div class="callout-label">Câu hỏi 2 · Sau tin nhắn đầu tiên, Cache có được lưu (save) lại như nhau không?</div>
+              <p style="margin-bottom:10px;"><strong>ĐÚNG HOÀN TOÀN — 100% NHƯ NHAU!</strong> Cơ chế <strong>Auto Re-warm / Cache Write</strong> tự động lưu KV Cache mới ngay ở lần gọi LLM đầu tiên sau khi miss, bất kể nguyên nhân là do nghỉ 1h hay vừa đổi tài khoản:</p>
+              <div class="table-wrap" style="margin:10px 0 12px;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Bước gọi LLM</th>
+                      <th>Trạng thái Cache</th>
+                      <th>Chuyện gì xảy ra?</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><code>Turn 1a</code> <em>(Lượt trả "học phí")</em></td>
+                      <td><strong style="color:var(--bad)">Miss → Cache Write</strong></td>
+                      <td>Prefill lạnh toàn bộ lịch sử (~122k tokens) đồng thời <strong>lưu KV Cache mới</strong> gắn với tài khoản hiện tại (A hoặc B).</td>
+                    </tr>
+                    <tr>
+                      <td><code>Turn 1b, 1c...</code> <em>(Tool-call tiếp theo)</em></td>
+                      <td><strong style="color:var(--good)">Warm Hit (~95–98%)</strong></td>
+                      <td>Tái sử dụng ngay cache vừa ghi ở <code>Turn 1a</code> với chi phí đọc giảm ~90–95%.</td>
+                    </tr>
+                    <tr>
+                      <td><code>Message #2+</code> <em>(trong cửa sổ TTL)</em></td>
+                      <td><strong style="color:var(--good)">Warm Hit (~95–98%)</strong></td>
+                      <td>Cả hai trường hợp (quay lại sau 1h &amp; sau khi đổi account) đạt <strong>Cache Hit hoàn toàn như nhau</strong>.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p style="margin:0;font-size:0.9rem;"><strong>💡 Mẹo vàng:</strong> Nếu 1 ngày bạn nghỉ 1 tiếng <strong>3 lần</strong> trên thread 150k tokens, bạn sẽ trả 3 lần "tiền đề-pa" lạnh. Hãy chạy <code>/compact</code> trước khi đi họp/nghỉ dài để lượt Re-warm khi quay lại chỉ tốn ~15k–30k tokens.</p>
+            </div>
+          </div>
+
+          <h3>5 "Sát thủ" phá vỡ Prompt Cache</h3>
+          <ol>
+            <li><strong>Sign-out / Sign-in đổi tài khoản:</strong> Cache Miss 100% do Account Isolation Wall.</li>
+            <li><strong>Nghỉ quá 5 phút giữa phiên:</strong> TTL trượt hết hạn (Claude) hoặc bị evict khỏi RAM khi tải cao (Gemini).</li>
+            <li><strong>Đổi Model hoặc Thinking Effort giữa phiên dài:</strong> Đổi <code>Medium</code> ↔ <code>High</code> ↔ <code>Extra</code> giữa thread 100k+ tokens có thể làm mất hiệu lực KV cache cũ.</li>
+            <li><strong>Sửa Rules hoặc bật/tắt MCP server eager giữa phiên:</strong> Nằm ở đầu prefix nên một thay đổi nhỏ sẽ hủy sạch cache phía sau.</li>
+            <li><strong>Chạy <code>/compact</code> hoặc <code>/rewind</code>:</strong> Chủ động chấp nhận miss 1 lần trên context siêu gọn để tiết kiệm dài hạn.</li>
+          </ol>
+        </section>
+
+        <section id="playbook">
+          <h2>4. Playbook 5 cách xử lý chuẩn khi hết Limit 5h / Limit tuần</h2>
+
+          <figure>
+            <img src="./images/antigravity-quota-cache/04-quota-survival-playbook.png" alt="Playbook 5 bước xử lý giới hạn quota Google Antigravity" />
+            <figcaption>Lộ trình 5 bước từ miễn phí/nhẹ nhàng nhất tới nâng cấp bền vững, không cần lách luật.</figcaption>
+          </figure>
+
+          <div class="widget" aria-label="Gợi ý xử lý theo loại tài khoản">
+            <div class="widget-header">
+              <h3 class="widget-title">🧭 Chọn nhanh hướng xử lý theo tài khoản của bạn</h3>
+              <span class="widget-badge">Decision Helper</span>
+            </div>
+            <div class="plan-tabs" role="tablist">
+              <button class="plan-tab active" type="button" data-plan="free">Personal: Free / AI Plus</button>
+              <button class="plan-tab" type="button" data-plan="pro">Personal: Paid Pro / Ultra</button>
+              <button class="plan-tab" type="button" data-plan="workspace">Google Workspace / Team</button>
+            </div>
+            <div class="plan-panel active" id="panel-free">
+              <h4>Tài khoản cá nhân Free / Google AI Plus (reset theo tuần)</h4>
+              <ol>
+                <li>Chạy <code>/usage</code> (hoặc <code>agy usage</code>) để xem thời điểm reset tuần.</li>
+                <li>Tối ưu bằng <code>/compact</code>, <code>/btw</code> và dùng <code>@-mentions</code> gọn gàng.</li>
+                <li>Cần tiếp tục ngay: nâng cấp <strong>Paid Google AI Pro / Ultra</strong> trên Google One, hoặc gắn <strong>BYOK Gemini API Key</strong> (App <code>v2.38.0+</code> / CLI) cho các cuộc hội thoại local.</li>
+              </ol>
+            </div>
+            <div class="plan-panel" id="panel-pro">
+              <h4>Tài khoản cá nhân Paid Google AI Pro / Ultra (5h &amp; tuần)</h4>
+              <ol>
+                <li>Kiểm tra <code>/usage</code> xem chạm mốc 5h hay mốc tuần (hoặc chỉ riêng 1 nhóm model).</li>
+                <li>Hạ Thinking Effort (<code>Extra</code> → <code>Medium</code>/<code>Low</code>) hoặc bật <strong>Orchestrator</strong> để tiết kiệm quota.</li>
+                <li>Nếu cần chạy gấp: vào <code>Settings &gt; Models</code> → bật <strong>Enable AI credit overages</strong> (hoặc CLI <code>/config</code> → <strong>Use AI Credits</strong>). Hệ thống luôn ưu tiên quota gói gốc khi reset.</li>
+                <li>Tùy chọn khác: gắn <strong>BYOK Gemini API Key</strong> (chỉ local conversations, không có Claude khi bật key, không tự fallback về plan — cần relaunch sau khi lưu/xóa key).</li>
+              </ol>
+            </div>
+            <div class="plan-panel" id="panel-workspace">
+              <h4>Google Workspace / Gemini Team / Enterprise</h4>
+              <ol>
+                <li><strong>Lưu ý quan trọng:</strong> Gói Workspace <strong>không</strong> dùng cơ chế reset 5h/tuần kiểu consumer, <strong>không</strong> dùng <code>one.google.com/ai/credits</code> hay lệnh <code>/credits</code> cá nhân, và <strong>không</strong> hỗ trợ BYOK cá nhân.</li>
+                <li>Xem tóm tắt mức dùng tại <code>Settings &gt; Models &amp; Usage</code> hoặc <code>/usage</code>.</li>
+                <li>Khi hết prepaid AI credits hoặc chạm spending limit: liên hệ <strong>Admin tổ chức</strong> nạp thêm credits hoặc chỉnh hạn mức tại <strong>Gemini Admin Console</strong> (<code>gemini.admin.google.com</code>).</li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="callout warn" id="smart-handoff">
+            <div class="callout-label">Quy trình Smart Handoff 4 bước (khi buộc phải đổi giữa 2 tài khoản hợp pháp của bạn)</div>
+            <ol style="margin-bottom:0;">
+              <li><strong>Đóng gói ngữ cảnh:</strong> Nếu Account A còn chút quota, chạy <code>/compact</code> hoặc xuất file <code>handoff.md</code> (~2k–3k tokens). Nếu Account A đã khóa 100%, dùng <code>git diff --stat</code> và file <code>implementation_plan.md</code> sẵn có trong artifacts.</li>
+              <li><strong>Tách Chrome Profile:</strong> Mở một profile trình duyệt riêng chỉ đăng nhập duy nhất Account B để tránh dính OAuth Bleed.</li>
+              <li><strong>Sign-out &amp; Sign-in sạch:</strong> Đăng xuất trong App (hoặc chạy <code>/logout</code> trên CLI), đăng nhập lại Account B và kiểm tra <code>/usage</code>.</li>
+              <li><strong>Mở <code>New Conversation</code>:</strong> Tuyệt đối không chat tiếp vào thread 150k cũ. Gửi <code>@handoff.md @file_can_sua</code> để khởi tạo cache mới nhẹ tênh (~3k–5k tokens), tiết kiệm hơn <strong>95%</strong> cú sốc cold prefill!</li>
+            </ol>
+          </div>
+
+          <div id="auto-handoff-hooks" style="scroll-margin-top:86px; margin-top:30px;">
+            <h3>Tự động hóa Smart Handoff bằng Antigravity Hooks (khi task còn dang dở)</h3>
+            <p>Thay vì chờ hết sạch quota mới tự tóm tắt thủ công, bạn có thể dùng hệ thống <strong>Hooks chính thức</strong> (<code>.agents/hooks.json</code> ở cấp workspace — cần <em>Workspace Trust</em>, hoặc <code>~/.gemini/config/hooks.json</code> toàn cục) để <strong>tự động chụp snapshot bàn giao đúng lúc task còn dang dở</strong>.</p>
+
+            <div class="callout">
+              <div class="callout-label">Cách nhận diện chính xác "task còn dang dở" ở sự kiện Stop</div>
+              <p style="margin-bottom:8px;">Khi vòng lặp dừng, <code>Stop</code> hook nhận payload JSON qua <code>stdin</code> gồm <code>transcriptPath</code>, <code>artifactDirectoryPath</code>, <code>cwd</code>, <code>terminationReason</code>, <code>error</code>, <code>fullyIdle</code>, <code>conversationId</code>, <code>rootConversationId</code> <em>(App <code>v2.38.0+</code>, CLI <code>v1.5.22+</code>)</em> và <code>lastUserInput</code>:</p>
+              <ul style="margin-bottom:0;">
+                <li><strong>Bỏ qua subagents:</strong> chỉ ghi khi <code>fullyIdle === true</code> và <code>!rootConversationId || conversationId === rootConversationId</code> để tránh subagent ghi đè <code>handoff.md</code> của luồng chính.</li>
+                <li><strong>Điều kiện còn dang dở:</strong> <code>terminationReason</code> thuộc nhóm bị ngắt (<code>"ERROR"</code> do hết limit 5h/tuần, <code>"MAX_INVOCATIONS"</code>, <code>"MAX_TOKEN_BUDGET_EXCEEDED"</code>, <code>"USER_CANCELED"</code>) <strong>hoặc</strong> repo vẫn còn thay đổi chưa commit (<code>git status --porcelain</code> khác rỗng) / plan còn mục <code>- [ ]</code>.</li>
+              </ul>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Phương án triển khai</th>
+                    <th>Cơ chế</th>
+                    <th>Chạy được khi hết 100% quota?</th>
+                    <th>Đánh giá</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Cách 1: Deterministic Snapshot Script</strong> <em>(Khuyên dùng)</em></td>
+                    <td>Script <code>node</code>/<code>python</code> đọc đuôi <code>transcriptPath</code> + <code>git status --short</code> / <code>git diff --stat</code> + danh sách artifacts → ghi <code>.agents/handoff.md</code>.</td>
+                    <td><strong style="color:var(--good)">CÓ (0 token, &lt; 1s)</strong></td>
+                    <td>Siêu nhanh, không tốn quota, không chạm timeout 30s.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Cách 2: Hybrid + LLM ngoài siêu nhẹ</strong></td>
+                    <td>Gom dữ liệu như Cách 1 rồi gọi <strong>Ollama local</strong> hoặc <strong>Gemini Flash API key riêng</strong> để tóm tắt mượt hơn.</td>
+                    <td><strong style="color:var(--good)">CÓ</strong></td>
+                    <td>Chất lượng tóm tắt cao nhất, không dùng quota Antigravity.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Cách 3: Trả <code>{"decision": "continue"}</code></strong></td>
+                    <td>Ép chính agent hiện tại chạy thêm 1 turn viết <code>handoff.md</code>.</td>
+                    <td><strong style="color:var(--bad)">KHÔNG</strong></td>
+                    <td>Thất bại ngay khi chạm limit, tốn thêm 1 lượt gọi model (và phải check <code>continuationActive</code> tránh lặp vô hạn).</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <p style="margin-bottom:6px;"><strong>Cấu hình <code>.agents/hooks.json</code></strong> <em>(trên Windows Antigravity chạy qua <code>cmd.exe</code>, nên dùng <code>node</code> thay vì <code>.sh</code> để chạy đa nền tảng):</em></p>
+            <pre><code>{
+  "auto-handoff": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./.agents/hooks/auto-handoff.js",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./.agents/hooks/inject-handoff.js",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}</code></pre>
+
+            <p style="margin-bottom:6px;"><strong>Script <code>.agents/hooks/auto-handoff.js</code> (sự kiện <code>Stop</code>):</strong></p>
+            <pre><code>const fs = require('fs');
+const path = require('path');
+const { execSync } = require('child_process');
+
+const input = JSON.parse(fs.readFileSync(0, 'utf8') || '{}');
+const isSubagent = input.rootConversationId &amp;&amp; input.conversationId !== input.rootConversationId;
+
+if (isSubagent || input.fullyIdle === false) {
+  console.log('{}');
+  process.exit(0);
+}
+
+const cwd = input.cwd || process.cwd();
+const run = (cmd) =&gt; {
+  try {
+    return execSync(cmd, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  } catch {
+    return '';
+  }
+};
+
+const gitStatus = run('git status --short');
+const gitStat = run('git diff --stat');
+const interrupted = new Set(['ERROR', 'MAX_INVOCATIONS', 'MAX_TOKEN_BUDGET_EXCEEDED', 'USER_CANCELED']);
+const isUnfinished = interrupted.has(input.terminationReason) || gitStatus.length &gt; 0;
+
+if (!isUnfinished) {
+  console.log('{}');
+  process.exit(0);
+}
+
+let recentLines = [];
+if (input.transcriptPath &amp;&amp; fs.existsSync(input.transcriptPath)) {
+  recentLines = fs.readFileSync(input.transcriptPath, 'utf8').trim().split('\n').slice(-12);
+}
+
+const artifacts = (input.artifactDirectoryPath &amp;&amp; fs.existsSync(input.artifactDirectoryPath))
+  ? fs.readdirSync(input.artifactDirectoryPath).filter((f) =&gt; !f.startsWith('.')).slice(0, 15)
+  : [];
+
+const md = [
+  '# Auto Handoff Snapshot',
+  `- **Updated:** ${new Date().toISOString()}`,
+  `- **Termination reason:** \`${input.terminationReason || 'UNKNOWN'}\``,
+  input.error ? `- **Last error:** ${input.error}` : null,
+  `- **Last user input:** ${input.lastUserInput || '(none)'}`,
+  '',
+  '## Git status',
+  '```text', gitStatus || '(clean)', '```',
+  '',
+  '## Git diff --stat',
+  '```text', gitStat || '(no unstaged diff)', '```',
+  '',
+  artifacts.length ? `## Artifacts\n${artifacts.map((a) =&gt; `- \`${a}\``).join('\n')}` : '',
+  '',
+  `## Transcript tail (last ${recentLines.length} entries)`,
+  '```jsonl', recentLines.join('\n').slice(0, 6000), '```',
+].filter((line) =&gt; line !== null).join('\n');
+
+const outPath = path.join(cwd, '.agents', 'handoff.md');
+fs.mkdirSync(path.dirname(outPath), { recursive: true });
+fs.writeFileSync(outPath, md, 'utf8');
+console.log('{}'); // luôn exit 0, KHÔNG trả {"decision": "continue"}</code></pre>
+
+            <p style="margin-bottom:6px;"><strong>Script <code>.agents/hooks/inject-handoff.js</code> (sự kiện <code>SessionStart</code>):</strong></p>
+            <pre><code>const fs = require('fs');
+const path = require('path');
+
+const input = JSON.parse(fs.readFileSync(0, 'utf8') || '{}');
+const handoffPath = path.join(input.cwd || process.cwd(), '.agents', 'handoff.md');
+const MAX_AGE_MS = 12 * 60 * 60 * 1000;
+
+if (!fs.existsSync(handoffPath) || Date.now() - fs.statSync(handoffPath).mtimeMs &gt; MAX_AGE_MS) {
+  console.log('{}');
+  process.exit(0);
+}
+
+console.log(JSON.stringify({
+  injectSteps: [
+    {
+      systemMessage: {
+        systemMessage: 'Có bản bàn giao công việc dang dở tại `.agents/handoff.md`. Chỉ đọc file này khi người dùng muốn tiếp tục task trước đó.'
+      }
+    }
+  ]
+}));</code></pre>
+
+            <div class="callout good">
+              <div class="callout-label">Lưu ý bảo vệ Prompt Cache</div>
+              <p style="margin:0;">Chỉ inject <strong>1 con trỏ ngắn</strong> ở <strong><code>SessionStart</code></strong> (chạy đúng 1 lần khi mở phiên mới). <strong>Tuyệt đối không</strong> inject nội dung thay đổi liên tục ở <code>PreInvocation</code>, vì các bước inject sẽ nằm lại trong lịch sử hội thoại, làm phình context và phá hỏng prefix cache ở các lượt tiếp theo.</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="checklist">
+          <h2>5. Checklist 7 thói quen giữ Prompt Cache luôn "nóng"</h2>
+          <p>Đánh dấu những thói quen bạn đang áp dụng để kéo dài tuổi thọ quota gấp nhiều lần:</p>
+          <ul class="checklist">
+            <li><input type="checkbox" id="c1" /><label for="c1">Làm việc theo từng nhịp tập trung dưới 5 phút để giữ TTL trượt ấm; nếu sắp đi họp/nghỉ dài (&gt;1h) trên thread nặng, chạy <code>/compact</code> trước để lượt <strong>Re-warm</strong> khi quay lại rẻ hơn.</label></li>
+            <li><input type="checkbox" id="c2" /><label for="c2">Không đổi model hoặc Thinking Effort vô tội vạ giữa một phiên dài 100k+ tokens.</label></li>
+            <li><input type="checkbox" id="c3" /><label for="c3">Chốt <code>Rules</code> và MCP server trước khi bắt đầu phiên làm việc dài.</label></li>
+            <li><input type="checkbox" id="c4" /><label for="c4">Dùng <code>@-mentions</code> và <code>Quote (Ctrl+L / Cmd+L)</code> thay vì paste nguyên file khổng lồ.</label></li>
+            <li><input type="checkbox" id="c5" /><label for="c5">Chạy <code>/compact &lt;focus&gt;</code> ngay sau khi hoàn tất giai đoạn khảo sát codebase.</label></li>
+            <li><input type="checkbox" id="c6" /><label for="c6">Dùng <code>/btw</code> cho mọi câu hỏi phụ để bảo toàn mạch chính và cache.</label></li>
+            <li><input type="checkbox" id="c7" /><label for="c7">Mở <code>New Conversation</code> khi chuyển sang task hoàn toàn khác.</label></li>
+          </ul>
+          <p id="checkStatus" style="font-size:0.9rem;color:var(--text-muted);font-weight:600;">Tiến độ: 0 / 7 thói quen</p>
+        </section>
+
+        <section class="author-card" aria-label="Giới thiệu tác giả">
+          <div class="author-info">
+            <h3>🤖 Cao Thanh Phú</h3>
+            <p>AI • Công nghệ • Sáng tạo — Ứng dụng AI vào kỹ thuật phần mềm &amp; sáng tạo số.</p>
+          </div>
+          <div class="author-links">
+            <a class="pill" href="../index.html">Trang chủ</a>
+            <a class="pill" href="../blog.html">Tất cả bài viết</a>
+            <a class="pill" href="https://www.youtube.com/@CaoThanhPh%C3%BA" target="_blank" rel="noopener">YouTube</a>
+            <a class="pill" href="https://www.linkedin.com/in/ctphu/" target="_blank" rel="noopener">LinkedIn</a>
+            <a class="pill" href="https://www.facebook.com/ctphu" target="_blank" rel="noopener">Facebook</a>
+          </div>
+        </section>
+
+        <footer id="tai-lieu">
+          <h3 style="margin-top:0;">Tài liệu tham khảo chính thức</h3>
+          <ul>
+            <li><a href="https://antigravity.google/docs/plans" target="_blank" rel="noopener">Plans &amp; Baseline Quotas</a> · <a href="https://antigravity.google/docs/models" target="_blank" rel="noopener">Models &amp; BYOK Gemini API Key</a> · <a href="https://antigravity.google/docs/install" target="_blank" rel="noopener">Authenticate</a></li>
+            <li><a href="https://antigravity.google/terms" target="_blank" rel="noopener">Terms of Service</a> · <a href="https://antigravity.google/docs/faq" target="_blank" rel="noopener">FAQ</a> · <a href="https://antigravity.google/docs/workspace" target="_blank" rel="noopener">Google Workspace accounts</a></li>
+            <li><a href="https://antigravity.google/docs/learn/context-and-tokens" target="_blank" rel="noopener">Context windows and tokens</a> · <a href="https://antigravity.google/docs/commands/compact" target="_blank" rel="noopener">Compact command (<code>/compact</code>)</a> · <a href="https://antigravity.google/docs/cli/conversations" target="_blank" rel="noopener">Managing CLI conversations</a> · <a href="https://antigravity.google/docs/hooks" target="_blank" rel="noopener">Hooks</a></li>
+          </ul>
+        </footer>
+      </article>
+    </main>
+  </div>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Phóng to hình minh họa">
+    <img id="lightboxImg" src="" alt="" />
+  </div>
+
+  <script>
+    (function () {
+      // Theme toggle
+      const root = document.documentElement;
+      const toggle = document.getElementById('themeToggle');
+      const icon = document.getElementById('themeIcon');
+      const label = document.getElementById('themeLabel');
+      const savedTheme = localStorage.getItem('ctphu-blog-theme');
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        root.setAttribute('data-theme', savedTheme);
+      }
+      function syncThemeUI() {
+        const isDark = root.getAttribute('data-theme') !== 'light';
+        icon.textContent = isDark ? '☀️' : '🌙';
+        label.textContent = isDark ? 'Light' : 'Dark';
+      }
+      syncThemeUI();
+      toggle.addEventListener('click', function () {
+        const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        root.setAttribute('data-theme', next);
+        localStorage.setItem('ctphu-blog-theme', next);
+        syncThemeUI();
+      });
+
+      // Reading progress bar
+      const progressBar = document.getElementById('progressBar');
+      function updateProgress() {
+        const h = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = h > 0 ? Math.min(100, Math.max(0, (window.scrollY / h) * 100)) : 0;
+        progressBar.style.width = pct.toFixed(1) + '%';
+      }
+      window.addEventListener('scroll', updateProgress, { passive: true });
+      updateProgress();
+
+      // Active TOC highlight
+      const tocLinks = Array.from(document.querySelectorAll('.toc a'));
+      const sections = tocLinks
+        .map(function (a) { return document.querySelector(a.getAttribute('href')); })
+        .filter(Boolean);
+      const observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            const id = '#' + entry.target.id;
+            tocLinks.forEach(function (link) {
+              link.classList.toggle('active', link.getAttribute('href') === id);
+            });
+          }
+        });
+      }, { rootMargin: '-20% 0px -68% 0px', threshold: 0.05 });
+      sections.forEach(function (sec) { observer.observe(sec); });
+
+      // Lightbox for images
+      const lightbox = document.getElementById('lightbox');
+      const lightboxImg = document.getElementById('lightboxImg');
+      document.querySelectorAll('figure img').forEach(function (img) {
+        img.addEventListener('click', function () {
+          lightboxImg.src = img.src;
+          lightboxImg.alt = img.alt;
+          lightbox.classList.add('open');
+        });
+      });
+      lightbox.addEventListener('click', function () {
+        lightbox.classList.remove('open');
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') lightbox.classList.remove('open');
+      });
+
+      // Cache & Quota Burn Simulator
+      const ctxRange = document.getElementById('ctxRange');
+      const ctxValue = document.getElementById('ctxValue');
+      const valWarm = document.getElementById('valWarm');
+      const valCold = document.getElementById('valCold');
+      const valHandoff = document.getElementById('valHandoff');
+      const barWarm = document.getElementById('barWarm');
+      const barCold = document.getElementById('barCold');
+      const barHandoff = document.getElementById('barHandoff');
+      const simNote = document.getElementById('simNote');
+      const segBtns = Array.from(document.querySelectorAll('.seg-btn'));
+      let modelMode = 'claude';
+
+      function fmt(n) {
+        return Math.round(n).toLocaleString('vi-VN') + ' eff. tokens';
+      }
+
+      function renderSim() {
+        const ctx = Number(ctxRange.value);
+        const newPrompt = 2000;
+        const summary = 3000;
+        ctxValue.textContent = ctx.toLocaleString('vi-VN') + ' tokens';
+
+        const readMult = modelMode === 'claude' ? 0.10 : 0.05;
+        const writeMult = modelMode === 'claude' ? 1.25 : 1.00;
+
+        const cachedPrefix = Math.max(0, ctx - newPrompt);
+        const warmEff = cachedPrefix * readMult + newPrompt;
+        const coldEff = ctx * writeMult + newPrompt;
+        const handoffEff = summary * writeMult + newPrompt;
+
+        const ratio = coldEff / Math.max(1, warmEff);
+        const savingPct = (1 - handoffEff / coldEff) * 100;
+
+        valWarm.textContent = fmt(warmEff);
+        valCold.textContent = fmt(coldEff) + ' (' + ratio.toFixed(1) + '×)';
+        valHandoff.textContent = fmt(handoffEff) + ' (giảm ' + savingPct.toFixed(1) + '%)';
+
+        barWarm.style.width = Math.max(2, (warmEff / coldEff) * 100).toFixed(1) + '%';
+        barCold.style.width = '100%';
+        barHandoff.style.width = Math.max(2, (handoffEff / coldEff) * 100).toFixed(1) + '%';
+
+        const modelLabel = modelMode === 'claude'
+          ? 'Claude (đọc cache ~0.1×, ghi cache mới ~1.25×, TTL trượt 5 phút)'
+          : 'Gemini (Implicit Prefix Caching minh họa: đọc cache ~0.05×, prefill lạnh ~1.0×)';
+        simNote.innerHTML = '<strong>Giả định minh họa:</strong> ' + modelLabel +
+          ', prompt mới <code>2.000 tokens</code>, bản tóm tắt handoff <code>3.000 tokens</code> (chưa gồm system/tools overhead cố định). ' +
+          'Chỉ riêng 1 tin nhắn đầu tiên sau khi đổi thẳng sang Account B đã đắt gấp <strong>' + ratio.toFixed(1) + '×</strong> so với giữ Warm Cache.';
+      }
+
+      segBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          segBtns.forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          modelMode = btn.getAttribute('data-model');
+          renderSim();
+        });
+      });
+      ctxRange.addEventListener('input', renderSim);
+      renderSim();
+
+      // Decision helper tabs
+      const planTabs = Array.from(document.querySelectorAll('.plan-tab'));
+      const planPanels = Array.from(document.querySelectorAll('.plan-panel'));
+      planTabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          const target = tab.getAttribute('data-plan');
+          planTabs.forEach(function (t) { t.classList.toggle('active', t === tab); });
+          planPanels.forEach(function (p) {
+            p.classList.toggle('active', p.id === 'panel-' + target);
+          });
+        });
+      });
+
+      // Interactive checklist
+      const checks = Array.from(document.querySelectorAll('.checklist input[type="checkbox"]'));
+      const checkStatus = document.getElementById('checkStatus');
+      function updateChecklist() {
+        const done = checks.filter(function (c) { return c.checked; }).length;
+        checkStatus.textContent = 'Tiến độ: ' + done + ' / ' + checks.length + ' thói quen' + (done === checks.length ? ' — Xuất sắc! Cache của bạn luôn nóng.' : '');
+        checkStatus.style.color = done === checks.length ? 'var(--good)' : 'var(--text-muted)';
+      }
+      checks.forEach(function (c) { c.addEventListener('change', updateChecklist); });
+    })();
+  </script>
+</body>
+</html>

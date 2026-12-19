@@ -20,6 +20,7 @@
       "nav.expertise": "Expertise",
       "nav.work": "Work & Projects",
       "nav.courses": "Courses",
+      "nav.blog": "Blog",
       "nav.contact": "Contact",
       "nav.connect": "Connect",
       "nav.brand_title": "Cao Thanh Phu, M.Sc.",
@@ -218,7 +219,26 @@
       "cc_course.instructor_kicker": "Instructor",
       "cc_course.prep_kicker": "Prerequisites",
       "cc_course.prep_heading": "Before Session 1",
-      "cc_course.footer": "Claude Code Mastery — Internal Training Workshop · Instructor: Cao Thanh Phu, M.Sc. · linkedin.com/in/ctphu"
+      "cc_course.footer": "Claude Code Mastery — Internal Training Workshop · Instructor: Cao Thanh Phu, M.Sc. · linkedin.com/in/ctphu",
+
+      // Blog Hub (`blog.html`)
+      "blog_hub.meta_title": "Blog & Engineering Notes — Cao Thanh Phu, M.Sc.",
+      "blog_hub.meta_desc": "Deep-dive articles, technical analyses, architecture notes, and interactive guides on AI tools and software engineering by Cao Thanh Phu, M.Sc.",
+      "blog_hub.badge": "✍️ Engineering Notes & AI Insights",
+      "blog_hub.title": "Blog & Technical Articles",
+      "blog_hub.lead": "In-depth technical breakdowns, practical AI engineering notes, caching mechanics, and interactive guides — written in English and Vietnamese.",
+      "blog_hub.search_placeholder": "Search articles, tags, keywords...",
+      "blog_hub.cat_all": "All",
+      "blog_hub.cat_ai_tools": "AI Tools",
+      "blog_hub.cat_architecture": "Architecture",
+      "blog_hub.cat_tutorials": "Tutorials",
+      "blog_hub.read_article": "Read Article",
+      "blog_hub.interactive": "Interactive",
+      "blog_hub.empty_title": "No matching articles found",
+      "blog_hub.empty_desc": "Try clearing your search query or switching to a different category.",
+      "blog_hub.reset_filters": "Reset filters",
+      "blog_hub.count_one": "1 article",
+      "blog_hub.count_many": "{count} articles"
     },
     vi: {
       // Global Navigation & Common
@@ -230,6 +250,7 @@
       "nav.expertise": "Chuyên môn",
       "nav.work": "Dự án & Nội dung",
       "nav.courses": "Bài giảng",
+      "nav.blog": "Blog",
       "nav.contact": "Liên hệ",
       "nav.connect": "Kết nối",
       "nav.brand_title": "ThS. Cao Thanh Phú",
@@ -428,7 +449,26 @@
       "cc_course.instructor_kicker": "Giảng viên",
       "cc_course.prep_kicker": "Chuẩn bị",
       "cc_course.prep_heading": "Trước khi vào Buổi 1",
-      "cc_course.footer": "Claude Code Mastery — Khóa đào tạo nội bộ · Giảng viên: ThS. Cao Thanh Phú · linkedin.com/in/ctphu"
+      "cc_course.footer": "Claude Code Mastery — Khóa đào tạo nội bộ · Giảng viên: ThS. Cao Thanh Phú · linkedin.com/in/ctphu",
+
+      // Blog Hub (`blog.html`)
+      "blog_hub.meta_title": "Blog & Ghi chú Kỹ thuật — ThS. Cao Thanh Phú",
+      "blog_hub.meta_desc": "Các bài viết chuyên sâu, phân tích kỹ thuật, ghi chú kiến trúc và hướng dẫn tương tác về công cụ AI và phát triển phần mềm của ThS. Cao Thanh Phú.",
+      "blog_hub.badge": "✍️ Ghi chú Kỹ thuật & Góc nhìn AI",
+      "blog_hub.title": "Blog & Bài viết Chuyên sâu",
+      "blog_hub.lead": "Phân tích kỹ thuật thực chiến, cơ chế hoạt động của công cụ AI, tối ưu quota/cache và các hướng dẫn có công cụ tương tác — song ngữ Anh & Việt.",
+      "blog_hub.search_placeholder": "Tìm bài viết, chủ đề, từ khóa...",
+      "blog_hub.cat_all": "Tất cả",
+      "blog_hub.cat_ai_tools": "Công cụ AI",
+      "blog_hub.cat_architecture": "Kiến trúc",
+      "blog_hub.cat_tutorials": "Hướng dẫn",
+      "blog_hub.read_article": "Đọc bài viết",
+      "blog_hub.interactive": "Tương tác",
+      "blog_hub.empty_title": "Không tìm thấy bài viết phù hợp",
+      "blog_hub.empty_desc": "Hãy thử xóa từ khóa tìm kiếm hoặc chọn danh mục khác.",
+      "blog_hub.reset_filters": "Đặt lại bộ lọc",
+      "blog_hub.count_one": "1 bài viết",
+      "blog_hub.count_many": "{count} bài viết"
     }
   };
 

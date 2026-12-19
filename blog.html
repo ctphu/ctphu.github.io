@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <!-- ============ BASIC META ============ -->
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title data-i18n-title="blog_hub.meta_title">Blog &amp; Engineering Notes — Cao Thanh Phu, M.Sc.</title>
+  <meta name="description" content="Deep-dive articles, technical analyses, architecture notes, and interactive guides on AI tools and software engineering by Cao Thanh Phu, M.Sc." data-i18n-meta="blog_hub.meta_desc" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E%E2%9C%8D%EF%B8%8F%3C/text%3E%3C/svg%3E" />
+
+  <!-- ============ SEO / SOCIAL ============ -->
+  <meta property="og:title" content="Blog &amp; Engineering Notes — Cao Thanh Phu, M.Sc." data-i18n-meta="blog_hub.meta_title" />
+  <meta property="og:description" content="In-depth technical breakdowns, practical AI engineering notes, caching mechanics, and interactive guides." data-i18n-meta="blog_hub.meta_desc" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://ctphu.github.io/blog.html" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- ============ FONTS ============ -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- ============ STYLES ============ -->
+  <style>
+    :root{
+      --bg: #0b1220;
+      --bg-soft: #0f172a;
+      --card: #111827;
+      --text: #e5e7eb;
+      --text-dim: #9ca3af;
+      --brand: #3b82f6; /* blue-500 */
+      --brand-2: #22d3ee; /* cyan-400 */
+      --accent: #a78bfa; /* violet-400 */
+      --good: #10b981;
+      --radius: 16px;
+      --shadow: 0 10px 30px rgba(0,0,0,.25);
+      --maxw: 1120px;
+    }
+    *{ box-sizing: border-box }
+    html,body{ margin:0; padding:0; font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; color: var(--text); background: radial-gradient(1200px 600px at 70% -10%, rgba(59,130,246,.25), rgba(34,211,238,.08) 40%, transparent 60%), var(--bg); min-height: 100vh; display: flex; flex-direction: column; }
+    a{ color: var(--brand); text-decoration: none }
+    a:hover{ text-decoration: underline }
+    .container{ max-width: var(--maxw); margin: 0 auto; padding: 0 20px; width: 100%; }
+    header{ position: sticky; top:0; backdrop-filter: blur(8px); background: rgba(11,18,32,.75); border-bottom: 1px solid rgba(255,255,255,.06); z-index: 50 }
+    nav{ display:flex; align-items:center; justify-content:space-between; gap: 14px; padding: 14px 0; flex-wrap: wrap }
+    .brand{ display:flex; align-items:center; gap:12px; font-weight:700; color: var(--text); }
+    .brand:hover{ text-decoration: none; opacity: .92 }
+    .brand-logo{ width:34px; height:34px; display:grid; place-items:center; border-radius:10px; background: linear-gradient(145deg,var(--brand),var(--accent)); box-shadow: var(--shadow) }
+    .nav-links{ display:flex; gap:18px; font-weight:500; flex-wrap: wrap }
+    .nav-links a{ color: var(--text); opacity:.85; transition: opacity .2s, color .2s }
+    .nav-links a:hover, .nav-links a.active{ opacity:1; color: var(--brand-2) }
+    .cta{ display:inline-flex; align-items:center; gap:10px; background: linear-gradient(135deg,var(--brand),var(--brand-2)); border:none; color:white; padding:10px 16px; border-radius: 12px; font-weight:600; box-shadow: var(--shadow) }
+    .cta:hover{ text-decoration: none; opacity: 0.95; }
+
+    /* Language Switcher */
+    .nav-actions{ display:flex; align-items:center; gap:12px }
+    .lang-switch{ display:inline-flex; align-items:center; gap:2px; background: rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); padding: 3px 5px; border-radius: 999px; font-size:12px; font-weight:600 }
+    .lang-btn{ background: transparent; border:none; color: var(--text-dim); padding: 4px 8px; border-radius: 999px; cursor: pointer; font-size: 11px; font-weight: 700; transition: all .2s; line-height: 1; letter-spacing: .02em }
+    .lang-btn:hover{ color: #fff }
+    .lang-btn.active{ background: linear-gradient(135deg, var(--brand), var(--brand-2)); color: #fff; box-shadow: 0 2px 6px rgba(59,130,246,.4) }
+    .lang-sep{ color: rgba(255,255,255,.25); font-size: 10px; user-select: none }
+
+    /* Hero */
+    .hero{ padding: 56px 0 28px; position:relative }
+    .badge{ display:inline-flex; gap:8px; align-items:center; padding:8px 14px; border-radius:999px; background: rgba(59,130,246,.15); color: #cfe2ff; font-weight:600; border:1px solid rgba(59,130,246,.25) }
+    h1{ font-size: clamp(28px, 4vw, 42px); line-height:1.2; margin: 16px 0 12px; font-weight: 700; }
+    .lead{ color: var(--text-dim); font-size: clamp(16px, 1.6vw, 18px); max-width: 740px; margin: 0 0 24px; line-height: 1.6; }
+
+    /* Search & Filter Bar */
+    .filter-bar{ display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; justify-content: space-between; }
+    .search-box{ position: relative; min-width: 260px; flex: 1; max-width: 420px; }
+    .search-box input{ width: 100%; padding: 10px 16px 10px 40px; border-radius: 12px; border: 1px solid rgba(255,255,255,.1); background: rgba(17,24,39,.7); color: var(--text); font-size: 14px; outline: none; transition: border-color .2s; font-family: inherit; }
+    .search-box input:focus{ border-color: var(--brand) }
+    .search-box svg{ position: absolute; left: 12px; top: 50%; transform: translateY(-50%); opacity: 0.5; pointer-events: none; }
+    .cat-pills{ display: flex; gap: 8px; flex-wrap: wrap; }
+    .cat-pill{ padding: 8px 14px; border-radius: 999px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); color: var(--text-dim); font-size: 14px; font-weight: 500; cursor: pointer; transition: all .2s; font-family: inherit; }
+    .cat-pill:hover, .cat-pill.active{ background: rgba(59,130,246,.2); border-color: var(--brand); color: #fff; }
+    .results-meta{ font-size: 13px; color: var(--text-dim); margin: 8px 0 6px; }
+
+    /* Blog Cards Grid */
+    .blog-grid{ display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 24px; margin: 16px 0 64px; }
+    .post-card{ background: linear-gradient(180deg, rgba(17,24,39,.85), rgba(17,24,39,.55)); border: 1px solid rgba(255,255,255,.08); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; position: relative; }
+    .post-card::before{ content:""; position:absolute; top:0; left:0; right:0; height:3px; background: linear-gradient(90deg, var(--brand), var(--brand-2), var(--accent)); opacity: 0; transition: opacity .3s; z-index: 2; }
+    .post-card:hover{ transform: translateY(-4px); border-color: rgba(59,130,246,.35); box-shadow: 0 16px 42px rgba(0,0,0,.38); }
+    .post-card:hover::before{ opacity: 1; }
+
+    .post-cover{ display: block; position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: linear-gradient(135deg, rgba(59,130,246,.22), rgba(167,139,250,.18)); border-bottom: 1px solid rgba(255,255,255,.06); }
+    .post-cover img{ width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .35s ease; }
+    .post-card:hover .post-cover img{ transform: scale(1.03); }
+    .post-cover-fallback{ width: 100%; height: 100%; display: grid; place-items: center; font-size: 46px; }
+
+    .post-body{ padding: 20px 22px 22px; display: flex; flex-direction: column; flex: 1; }
+    .post-header-row{ display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .card-tags{ display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .tag{ padding: 4px 10px; border-radius: 6px; font-size: 11.5px; font-weight: 600; }
+    .tag-blue{ background: rgba(59,130,246,.15); color: #60a5fa; border: 1px solid rgba(59,130,246,.25); }
+    .tag-cyan{ background: rgba(34,211,238,.15); color: #22d3ee; border: 1px solid rgba(34,211,238,.25); }
+    .tag-green{ background: rgba(16,185,129,.14); color: #34d399; border: 1px solid rgba(16,185,129,.28); }
+    .tag-topic{ background: rgba(255,255,255,.05); color: var(--text-dim); border: 1px solid rgba(255,255,255,.08); padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 500; }
+
+    .lang-links{ display: inline-flex; gap: 4px; align-items: center; }
+    .lang-chip{ font-size: 11px; font-weight: 700; padding: 3px 7px; border-radius: 6px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); color: var(--text-dim); transition: all .18s; letter-spacing: .03em; }
+    .lang-chip:hover{ color: #fff; border-color: var(--brand-2); text-decoration: none; }
+    .lang-chip.current{ background: rgba(34,211,238,.16); border-color: rgba(34,211,238,.4); color: #67e8f9; }
+
+    .post-title{ font-size: 19px; font-weight: 700; margin: 0 0 10px; line-height: 1.35; }
+    .post-title a{ color: #fff; text-decoration: none; }
+    .post-title a:hover{ color: var(--brand-2); }
+    .post-excerpt{ color: var(--text-dim); font-size: 14px; line-height: 1.6; margin: 0 0 14px; }
+    .topic-row{ display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+
+    .card-meta{ display: flex; align-items: center; gap: 16px; font-size: 12.5px; color: var(--text-dim); border-top: 1px solid rgba(255,255,255,.06); padding-top: 14px; margin-top: auto; flex-wrap: wrap; }
+    .meta-item{ display: flex; align-items: center; gap: 6px; }
+
+    .btn-post{ display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 11px 14px; border-radius: 12px; background: rgba(59,130,246,.15); border: 1px solid rgba(59,130,246,.3); color: #60a5fa; font-weight: 600; font-size: 14px; transition: all .2s; margin-top: 14px; }
+    .post-card:hover .btn-post{ background: linear-gradient(135deg, var(--brand), var(--brand-2)); border-color: transparent; color: #fff; text-decoration: none; }
+
+    /* Empty state */
+    .empty-state{ grid-column: 1 / -1; background: rgba(17,24,39,.65); border: 1px dashed rgba(255,255,255,.16); border-radius: var(--radius); padding: 48px 24px; text-align: center; }
+    .empty-state h3{ margin: 0 0 8px; font-size: 20px; }
+    .empty-state p{ margin: 0 0 18px; color: var(--text-dim); font-size: 14px; }
+    .btn-reset{ padding: 9px 16px; border-radius: 10px; border: 1px solid rgba(59,130,246,.4); background: rgba(59,130,246,.18); color: #cfe2ff; font-weight: 600; font-size: 14px; cursor: pointer; font-family: inherit; transition: all .2s; }
+    .btn-reset:hover{ background: var(--brand); color: #fff; }
+
+    /* Footer */
+    footer{ margin-top: auto; padding: 40px 0; color: var(--text-dim); text-align: center; border-top: 1px solid rgba(255,255,255,.06); }
+
+    /* Smooth anchor */
+    html{ scroll-behavior: smooth }
+
+    @media (max-width: 760px){
+      nav{ gap: 10px; }
+      .nav-links{ order: 3; width: 100%; justify-content: flex-start; gap: 14px; font-size: 14px; }
+      .cta{ padding: 8px 12px; font-size: 13px; }
+      .blog-grid{ grid-template-columns: 1fr; }
+      .filter-bar{ align-items: stretch; }
+      .search-box{ max-width: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ============ HEADER ============ -->
+  <header>
+    <div class="container">
+      <nav>
+        <a href="index.html" class="brand">
+          <div class="brand-logo" aria-hidden="true">⚡</div>
+          <span data-i18n="nav.brand_title">Cao Thanh Phu, M.Sc.</span>
+        </a>
+        <div class="nav-links">
+          <a href="index.html#about" data-i18n="nav.about">About</a>
+          <a href="index.html#expertise" data-i18n="nav.expertise">Expertise</a>
+          <a href="index.html#work" data-i18n="nav.work">Work &amp; Projects</a>
+          <a href="courses.html" data-i18n="nav.courses">Courses</a>
+          <a href="blog.html" class="active" data-i18n="nav.blog">Blog</a>
+          <a href="index.html#contact" data-i18n="nav.contact">Contact</a>
+        </div>
+        <div class="nav-actions">
+          <div class="lang-switch" id="langSwitch" aria-label="Language Switcher">
+            <button type="button" class="lang-btn active" data-lang="en" aria-label="English" aria-pressed="true">EN</button>
+            <span class="lang-sep">/</span>
+            <button type="button" class="lang-btn" data-lang="vi" aria-label="Tiếng Việt" aria-pressed="false">VI</button>
+          </div>
+          <a class="cta" href="index.html#contact" aria-label="Connect">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M21 8v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8" stroke="#fff" stroke-width="1.6"/><path d="m3 8 7.15 4.77a2 2 0 0 0 2.2 0L19.5 8" stroke="#fff" stroke-width="1.6"/></svg>
+            <span data-i18n="nav.connect">Connect</span>
+          </a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ============ MAIN CONTENT ============ -->
+  <main class="container">
+    <section class="hero">
+      <div class="badge">
+        <span data-i18n="blog_hub.badge">✍️ Engineering Notes &amp; AI Insights</span>
+      </div>
+      <h1 data-i18n="blog_hub.title">Blog &amp; Technical Articles</h1>
+      <p class="lead" data-i18n="blog_hub.lead">
+        In-depth technical breakdowns, practical AI engineering notes, caching mechanics, and interactive guides — written in English and Vietnamese.
+      </p>
+
+      <!-- Search & Filter -->
+      <div class="filter-bar">
+        <div class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="blogSearch" placeholder="Search articles, tags, keywords..." data-i18n-placeholder="blog_hub.search_placeholder" aria-label="Search blog articles">
+        </div>
+        <div class="cat-pills" id="categoryPills" role="tablist" aria-label="Article categories"></div>
+      </div>
+      <div class="results-meta" id="resultsMeta"></div>
+    </section>
+
+    <!-- Blog Grid -->
+    <section class="blog-grid" id="blogGrid" aria-live="polite"></section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer>
+    <div class="container">
+      <p>© <span id="year"></span> <span data-i18n="nav.brand_title">Cao Thanh Phu, M.Sc.</span> <span data-i18n="footer.rights">All rights reserved. | Start small, stay consistent.</span></p>
+    </div>
+  </footer>
+
+  <!-- ============ SCRIPTS ============ -->
+  <script src="js/i18n.js"></script>
+  <script src="blog/posts.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      document.getElementById('year').textContent = new Date().getFullYear();
+
+      const state = {
+        category: 'all',
+        query: ''
+      };
+
+      const CATEGORY_I18N = {
+        'ai-tools': 'blog_hub.cat_ai_tools',
+        'architecture': 'blog_hub.cat_architecture',
+        'tutorials': 'blog_hub.cat_tutorials'
+      };
+
+      function escapeHtml(value) {
+        return String(value == null ? '' : value)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function t(key, fallback) {
+        if (window.i18n && typeof window.i18n.t === 'function') {
+          const val = window.i18n.t(key);
+          if (val && val !== key) return val;
+        }
+        return fallback !== undefined ? fallback : key;
+      }
+
+      function getLang() {
+        return (window.i18n && typeof window.i18n.getLang === 'function')
+          ? window.i18n.getLang()
+          : 'en';
+      }
+
+      function formatCategory(cat) {
+        if (cat === 'all') return t('blog_hub.cat_all', 'All');
+        const key = CATEGORY_I18N[cat];
+        if (key) return t(key, cat);
+        return String(cat)
+          .split('-')
+          .map(function (part) { return part ? part[0].toUpperCase() + part.slice(1) : ''; })
+          .join(' ');
+      }
+
+      function formatDate(isoDate, lang) {
+        if (!isoDate) return '';
+        const parsed = new Date(isoDate + 'T00:00:00');
+        if (isNaN(parsed.getTime())) return isoDate;
+        try {
+          return parsed.toLocaleDateString(lang === 'vi' ? 'vi-VN' : 'en-US', {
+            year: 'numeric',
+            month: lang === 'vi' ? '2-digit' : 'short',
+            day: '2-digit'
+          });
+        } catch (e) {
+          return isoDate;
+        }
+      }
+
+      function getPosts() {
+        const list = Array.isArray(window.BLOG_POSTS) ? window.BLOG_POSTS.slice() : [];
+        return list.sort(function (a, b) {
+          return String(b.date || '').localeCompare(String(a.date || ''));
+        });
+      }
+
+      function renderCategoryPills(posts) {
+        const container = document.getElementById('categoryPills');
+        const seen = {};
+        const cats = ['all'];
+        posts.forEach(function (post) {
+          if (post.category && !seen[post.category]) {
+            seen[post.category] = true;
+            cats.push(post.category);
+          }
+        });
+
+        container.innerHTML = cats.map(function (cat) {
+          const activeClass = state.category === cat ? ' active' : '';
+          return '<button type="button" class="cat-pill' + activeClass + '" data-cat="' + escapeHtml(cat) + '" role="tab" aria-selected="' + (state.category === cat) + '">' + escapeHtml(formatCategory(cat)) + '</button>';
+        }).join('');
+
+        container.querySelectorAll('.cat-pill').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.category = btn.getAttribute('data-cat') || 'all';
+            renderBlog();
+          });
+        });
+      }
+
+      function resolveLocaleEntry(post, lang) {
+        const other = lang === 'vi' ? 'en' : 'vi';
+        const entry = post[lang] || post[other];
+        const entryLang = post[lang] ? lang : other;
+        return { entry: entry || {}, entryLang: entryLang };
+      }
+
+      function matchesQuery(post, query) {
+        if (!query) return true;
+        const q = query.toLowerCase();
+        const haystackParts = [
+          post.id,
+          post.category,
+          (post.tags || []).join(' '),
+          post.en ? post.en.title + ' ' + post.en.excerpt : '',
+          post.vi ? post.vi.title + ' ' + post.vi.excerpt : ''
+        ];
+        return haystackParts.join(' ').toLowerCase().indexOf(q) !== -1;
+      }
+
+      function renderBlog() {
+        const lang = getLang();
+        const posts = getPosts();
+        renderCategoryPills(posts);
+
+        const filtered = posts.filter(function (post) {
+          const catOk = state.category === 'all' || post.category === state.category;
+          return catOk && matchesQuery(post, state.query);
+        });
+
+        const metaEl = document.getElementById('resultsMeta');
+        if (filtered.length === 1) {
+          metaEl.textContent = t('blog_hub.count_one', '1 article');
+        } else {
+          metaEl.textContent = t('blog_hub.count_many', '{count} articles').replace('{count}', String(filtered.length));
+        }
+
+        const grid = document.getElementById('blogGrid');
+        if (filtered.length === 0) {
+          grid.innerHTML = '' +
+            '<div class="empty-state">' +
+              '<h3>' + escapeHtml(t('blog_hub.empty_title', 'No matching articles found')) + '</h3>' +
+              '<p>' + escapeHtml(t('blog_hub.empty_desc', 'Try clearing your search query or switching to a different category.')) + '</p>' +
+              '<button type="button" class="btn-reset" id="resetFiltersBtn">' + escapeHtml(t('blog_hub.reset_filters', 'Reset filters')) + '</button>' +
+            '</div>';
+          document.getElementById('resetFiltersBtn').addEventListener('click', function () {
+            state.category = 'all';
+            state.query = '';
+            document.getElementById('blogSearch').value = '';
+            renderBlog();
+          });
+          return;
+        }
+
+        grid.innerHTML = filtered.map(function (post) {
+          const resolved = resolveLocaleEntry(post, lang);
+          const entry = resolved.entry;
+          const activeLang = resolved.entryLang;
+          const url = escapeHtml(entry.url || '#');
+          const title = escapeHtml(entry.title || post.id);
+          const excerpt = escapeHtml(entry.excerpt || '');
+          const readTime = escapeHtml(entry.readTime || '');
+          const dateText = escapeHtml(formatDate(post.date, lang));
+          const categoryLabel = escapeHtml(formatCategory(post.category || 'ai-tools'));
+
+          const coverHtml = post.cover
+            ? '<img src="' + escapeHtml(post.cover) + '" alt="' + title + '" loading="lazy" />'
+            : '<div class="post-cover-fallback" aria-hidden="true">' + escapeHtml(post.icon || '📝') + '</div>';
+
+          const interactiveBadge = post.interactive
+            ? '<span class="tag tag-green">' + escapeHtml(t('blog_hub.interactive', 'Interactive')) + '</span>'
+            : '';
+
+          const langChips = [];
+          if (post.en && post.en.url) {
+            langChips.push('<a class="lang-chip' + (activeLang === 'en' ? ' current' : '') + '" href="' + escapeHtml(post.en.url) + '" data-target-lang="en" title="Read in English">EN</a>');
+          }
+          if (post.vi && post.vi.url) {
+            langChips.push('<a class="lang-chip' + (activeLang === 'vi' ? ' current' : '') + '" href="' + escapeHtml(post.vi.url) + '" data-target-lang="vi" title="Đọc bản tiếng Việt">VI</a>');
+          }
+
+          const topicsHtml = (post.tags || []).slice(0, 4).map(function (tag) {
+            return '<span class="tag-topic">' + escapeHtml(tag) + '</span>';
+          }).join('');
+
+          const readTimeHtml = readTime
+            ? '<div class="meta-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>' + readTime + '</span></div>'
+            : '';
+
+          return '' +
+            '<article class="post-card">' +
+              '<a class="post-cover" href="' + url + '" data-target-lang="' + activeLang + '">' + coverHtml + '</a>' +
+              '<div class="post-body">' +
+                '<div class="post-header-row">' +
+                  '<div class="card-tags">' +
+                    '<span class="tag tag-blue">' + categoryLabel + '</span>' +
+                    interactiveBadge +
+                  '</div>' +
+                  '<div class="lang-links">' + langChips.join('') + '</div>' +
+                '</div>' +
+                '<h2 class="post-title"><a href="' + url + '" data-target-lang="' + activeLang + '">' + title + '</a></h2>' +
+                '<p class="post-excerpt">' + excerpt + '</p>' +
+                (topicsHtml ? '<div class="topic-row">' + topicsHtml + '</div>' : '') +
+                '<div class="card-meta">' +
+                  '<div class="meta-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>' + dateText + '</span></div>' +
+                  readTimeHtml +
+                '</div>' +
+                '<a href="' + url + '" class="btn-post" data-target-lang="' + activeLang + '">' +
+                  '<span>' + escapeHtml(t('blog_hub.read_article', 'Read Article')) + '</span>' +
+                  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>' +
+                '</a>' +
+              '</div>' +
+            '</article>';
+        }).join('');
+
+        grid.querySelectorAll('a[data-target-lang]').forEach(function (link) {
+          link.addEventListener('click', function () {
+            try {
+              localStorage.setItem('site_lang', link.getAttribute('data-target-lang'));
+            } catch (e) {}
+          });
+        });
+      }
+
+      document.getElementById('blogSearch').addEventListener('input', function (e) {
+        state.query = e.target.value.trim();
+        renderBlog();
+      });
+
+      window.addEventListener('languageChanged', renderBlog);
+      renderBlog();
+    })();
+  </script>
+</body>
+</html>
