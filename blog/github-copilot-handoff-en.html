@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Handoff Unfinished Work with GitHub Copilot: VS Code, CLI, and Cloud Agent — Cao Thanh Phu</title>
+  <meta name="description" content="A practical guide to handing off unfinished GitHub Copilot work: use handoff.md, resume a session, delegate with Copilot CLI, and load context with hooks." />
+  <meta name="author" content="Cao Thanh Phu" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E🤖%3C/text%3E%3C/svg%3E" />
+  <meta property="og:title" content="Handoff Unfinished Work with GitHub Copilot" />
+  <meta property="og:description" content="Transfer task state between Copilot sessions with a handoff file, Copilot CLI /delegate, and hooks." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://ctphu.github.io/blog/github-copilot-handoff-en.html" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b1220; --elev: #0f172a; --card: #111827; --code: #080d18;
+      --text: #e5e7eb; --muted: #9ca3af; --border: rgba(255,255,255,.09);
+      --brand: #3b82f6; --cyan: #22d3ee; --accent: #a78bfa;
+      --good: #10b981; --warn: #f59e0b; --radius: 16px; --maxw: 1180px;
+    }
+    html[data-theme="light"] {
+      --bg: #f6f8fc; --elev: #fff; --card: #fff; --code: #0f172a;
+      --text: #0f172a; --muted: #475569; --border: rgba(15,23,42,.11);
+      --brand: #2563eb; --cyan: #0891b2; --accent: #6d28d9;
+      --good: #059669; --warn: #d97706;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; color: var(--text); font: 16px/1.72 Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: radial-gradient(1200px 600px at 72% -10%, rgba(59,130,246,.2), transparent 64%),
+        radial-gradient(900px 500px at 10% 4%, rgba(167,139,250,.1), transparent 52%), var(--bg);
+    }
+    a { color: var(--cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, pre { font-family: 'JetBrains Mono', Consolas, monospace; }
+    code { padding: .12em .38em; border: 1px solid var(--border); border-radius: 6px; background: color-mix(in srgb,var(--text) 6%,transparent); font-size: .9em; }
+    .progress { position: fixed; inset: 0 0 auto; height: 3px; z-index: 120; background: linear-gradient(90deg,var(--brand),var(--cyan),var(--accent)); }
+    .topbar { position: sticky; top: 0; z-index: 100; border-bottom: 1px solid var(--border); backdrop-filter: blur(12px); background: color-mix(in srgb,var(--bg) 78%,transparent); }
+    .topbar-inner { max-width: var(--maxw); margin: 0 auto; padding: 12px 22px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); font-weight: 700; }
+    .brand:hover, .btn:hover { text-decoration: none; }
+    .logo { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: linear-gradient(145deg,var(--brand),var(--accent)); }
+    .actions { display: flex; align-items: center; gap: 8px; }
+    .btn { display: inline-flex; align-items: center; gap: 5px; padding: 7px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--elev); color: var(--text); font: inherit; font-size: .82rem; font-weight: 600; cursor: pointer; }
+    .btn:hover, .btn.active { border-color: var(--cyan); }
+    .shell { max-width: var(--maxw); margin: 0 auto; padding: 38px 22px 84px; display: grid; grid-template-columns: 255px minmax(0,1fr); gap: 38px; align-items: start; }
+    main, article { min-width: 0; }
+    .toc { position: sticky; top: 86px; max-height: calc(100vh - 108px); overflow-y: auto; padding: 18px; border: 1px solid var(--border); border-radius: var(--radius); background: color-mix(in srgb,var(--card) 86%,transparent); }
+    .toc-title { margin: 0 0 12px; color: var(--cyan); font-size: .72rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+    .toc ul { display: flex; flex-direction: column; gap: 3px; margin: 0; padding: 0; list-style: none; }
+    .toc a { display: block; padding: 6px 10px; border-left: 3px solid transparent; border-radius: 0 8px 8px 0; color: var(--muted); font-size: .84rem; line-height: 1.4; }
+    .toc a:hover, .toc a.active { color: var(--cyan); border-left-color: var(--cyan); text-decoration: none; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .tag { padding: 4px 11px; border: 1px solid color-mix(in srgb,var(--brand) 38%,transparent); border-radius: 999px; background: color-mix(in srgb,var(--brand) 12%,transparent); color: var(--cyan); font-size: .74rem; font-weight: 700; }
+    h1 { margin: 0 0 14px; font-size: clamp(1.9rem,3.2vw,2.7rem); line-height: 1.18; letter-spacing: -.025em; }
+    h2 { margin: 46px 0 14px; padding-bottom: 8px; border-bottom: 1px solid var(--border); font-size: 1.5rem; line-height: 1.28; scroll-margin-top: 88px; }
+    h3 { margin: 28px 0 10px; font-size: 1.12rem; line-height: 1.4; }
+    p { margin: 12px 0; }
+    li { margin: 7px 0; }
+    section[id], footer[id] { scroll-margin-top: 88px; }
+    .subtitle { max-width: 70ch; margin: 0 0 18px; color: var(--muted); font-size: 1.08rem; }
+    .meta { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; color: var(--muted); font-size: .86rem; }
+    .callout { margin: 22px 0; padding: 17px 19px; border: 1px solid var(--border); border-left: 4px solid var(--cyan); border-radius: 12px; background: var(--elev); }
+    .callout.good { border-left-color: var(--good); background: color-mix(in srgb,var(--good) 7%,var(--elev)); }
+    .callout.warn { border-left-color: var(--warn); background: color-mix(in srgb,var(--warn) 7%,var(--elev)); }
+    .callout-label { margin-bottom: 6px; color: var(--cyan); font-size: .77rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .good .callout-label { color: var(--good); }
+    .warn .callout-label { color: var(--warn); }
+    .grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; margin: 20px 0; }
+    .card { padding: 17px 18px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); }
+    .card h3 { margin: 0 0 8px; font-size: 1rem; }
+    .card p { margin: 0; color: var(--muted); font-size: .92rem; }
+    .table-wrap { overflow-x: auto; margin: 22px 0; border: 1px solid var(--border); border-radius: 14px; background: var(--card); }
+    table { width: 100%; min-width: 600px; border-collapse: collapse; font-size: .91rem; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { background: color-mix(in srgb,var(--brand) 8%,var(--elev)); font-size: .8rem; letter-spacing: .04em; text-transform: uppercase; }
+    tr:last-child td { border-bottom: 0; }
+    pre { overflow-x: auto; margin: 18px 0; padding: 17px 19px; border: 1px solid var(--border); border-radius: 12px; background: var(--code); color: #e2e8f0; font-size: .84rem; line-height: 1.65; }
+    pre code { padding: 0; border: 0; background: transparent; color: inherit; font-size: inherit; }
+    .checklist { display: flex; flex-direction: column; gap: 9px; margin: 18px 0; padding: 0; list-style: none; }
+    .checklist li { display: flex; gap: 10px; margin: 0; padding: 11px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); }
+    .checklist input { flex: 0 0 auto; margin-top: 5px; accent-color: var(--good); }
+    #checkStatus { color: var(--muted); font-size: .9rem; font-weight: 600; }
+    .author-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-top: 48px; padding: 22px 24px; border: 1px solid var(--border); border-radius: var(--radius); background: linear-gradient(135deg,color-mix(in srgb,var(--brand) 10%,var(--card)),color-mix(in srgb,var(--accent) 8%,var(--card))); }
+    .author-card h3 { margin: 0 0 4px; }
+    .author-card p { margin: 0; color: var(--muted); font-size: .9rem; }
+    .author-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill { padding: 7px 13px; border: 1px solid var(--border); border-radius: 999px; color: var(--text); font-size: .82rem; font-weight: 600; }
+    footer { margin-top: 30px; padding-top: 22px; border-top: 1px solid var(--border); color: var(--muted); font-size: .88rem; }
+    @media (max-width: 960px) { .shell { grid-template-columns: minmax(0,1fr); gap: 24px; } .toc { position: static; max-height: none; } .grid { grid-template-columns: 1fr; } }
+    @media (max-width: 560px) { .topbar-inner { padding: 10px 14px; } .shell { padding: 24px 14px 60px; } .actions { gap: 5px; } .btn { padding: 6px 9px; } }
+  </style>
+</head>
+<body>
+  <div class="progress" id="progressBar"></div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html"><span class="logo" aria-hidden="true">🤖</span><span>Cao Thanh Phu</span></a>
+      <div class="actions">
+        <a class="btn" href="../blog.html">← Blog</a>
+        <a class="btn" href="./github-copilot-handoff.html" aria-label="Read Vietnamese version">VI</a>
+        <span class="btn active" aria-current="page">EN</span>
+        <button class="btn" id="themeToggle" type="button" aria-label="Toggle color theme"><span id="themeIcon">☀️</span> <span id="themeLabel">Light</span></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="toc" aria-label="Table of contents">
+      <p class="toc-title">On this page</p>
+      <ul>
+        <li><a href="#summary">Quick summary</a></li>
+        <li><a href="#meaning">Handoff means more than chat memory</a></li>
+        <li><a href="#choose">Choose a handoff path</a></li>
+        <li><a href="#handoff-file">Create a handoff.md</a></li>
+        <li><a href="#local">Continue locally</a></li>
+        <li><a href="#delegate">Delegate to cloud agent</a></li>
+        <li><a href="#hooks">Automate with CLI hooks</a></li>
+        <li><a href="#checklist">Before leaving the session</a></li>
+        <li><a href="#references">Official references</a></li>
+      </ul>
+    </aside>
+
+    <main>
+      <article>
+        <section class="hero">
+          <div class="tags">
+            <span class="tag">GitHub Copilot</span><span class="tag">Handoff</span>
+            <span class="tag">Copilot CLI</span><span class="tag">Cloud Agent</span><span class="tag">Hooks</span>
+          </div>
+          <h1>Handoff Unfinished Work with GitHub Copilot: VS Code, CLI, and Cloud Agent</h1>
+          <p class="subtitle">From a compact <code>handoff.md</code> to Copilot CLI's <code>/delegate</code>, learn how to pass real task state to the next Copilot session instead of starting from scratch.</p>
+          <div class="meta"><span>📅 December 23, 2026</span><span>⏱️ ~8 min read</span><span>🧭 Includes a handoff template and CLI hook</span></div>
+        </section>
+
+        <div class="callout">
+          <div class="callout-label">A familiar situation</div>
+          <p style="margin:0;">You're halfway through a bug fix with Copilot. You've found the root cause and changed some code, but it's time to stop, switch machines, open a fresh chat, or hand the remaining work to Copilot cloud agent. How can the next agent know <strong>what's done, where you stopped, and what to do next</strong>?</p>
+        </div>
+
+        <section id="summary">
+          <h2>Quick summary</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Need</th><th>Use</th><th>Remember</th></tr></thead>
+              <tbody>
+                <tr><td>Continue the same conversation</td><td><strong>Resume the same session</strong></td><td>The session retains its history; a new chat does not automatically inherit it.</td></tr>
+                <tr><td>Start a new conversation</td><td><strong><code>docs/handoff.md</code></strong></td><td>Record status, changed files, test results, and the next step in the repository.</td></tr>
+                <tr><td>Let Copilot work while you're offline</td><td><strong>Copilot CLI <code>/delegate</code></strong></td><td>Delegate to cloud agent; review its branch and draft pull request.</td></tr>
+                <tr><td>Load context when a new CLI session starts</td><td><strong>Copilot CLI prompt hook</strong></td><td>It can ask the agent to read a handoff file, but cannot summarize the finished chat for you.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="meaning">
+          <h2>1. Handoff means more than remembering a chat</h2>
+          <p>A useful handoff transfers three separate kinds of state:</p>
+          <div class="grid">
+            <div class="card"><h3>🗂️ Code state</h3><p>Changed files, the current branch, uncommitted work, tests already run, and their actual results.</p></div>
+            <div class="card"><h3>🧠 Task state</h3><p>The goal, important findings, decisions, unfinished work, and the next concrete action.</p></div>
+          </div>
+          <p>Conversation history helps when continuing the <em>same session</em>. But when you start a new conversation or switch agents, explicitly provide the relevant context in a file or prompt. Repository instructions such as <code>.github/copilot-instructions.md</code> preserve project conventions; a handoff file records the temporary state of one task.</p>
+          <div class="callout good"><div class="callout-label">Golden rule</div><p style="margin:0;"><strong>Git is the source of truth for code</strong>, the handoff file is the source of truth for task progress, and the new prompt tells the agent what to do next. Don't rely on a long conversation as your only record.</p></div>
+        </section>
+
+        <section id="choose">
+          <h2>2. Choose the handoff path that matches the destination</h2>
+          <div class="grid">
+            <div class="card"><h3>Keep the current chat context</h3><p>Resume the session you're already using. This is simplest when the session is still available and you're only taking a break or changing devices.</p></div>
+            <div class="card"><h3>Start a fresh chat</h3><p>Ask Copilot to create or update <code>docs/handoff.md</code>, then tell the new chat to read it before editing.</p></div>
+            <div class="card"><h3>Run work on GitHub</h3><p>Use <code>/delegate</code> in Copilot CLI. The cloud agent works in the background and returns a branch and draft PR for review.</p></div>
+            <div class="card"><h3>Make the process repeatable</h3><p>Use repository instructions to standardize the handoff format, and hooks to load context or run lifecycle checks.</p></div>
+          </div>
+          <div class="callout warn"><div class="callout-label">Don't confuse the two</div><p style="margin:0;"><code>/delegate</code> hands a task to a cloud agent; it is not a “copy my entire local chat into a new session” button. Put the key status in the prompt and make sure the required files are available in the branch or checkpoint that the agent receives.</p></div>
+        </section>
+
+        <section id="handoff-file">
+          <h2>3. Create a handoff.md that's easy to scan</h2>
+          <p>Create <code>docs/handoff.md</code> in your repository, or choose another path that suits your project. You don't have to commit it for personal local use. If a cloud agent or teammate needs it, make sure it is included in the branch or checkpoint they receive.</p>
+          <pre><code># Handoff: &lt;task name&gt;
+
+## Goal
+- Expected result and acceptance criteria.
+
+## Current status
+- Completed:
+- In progress:
+- Important findings or decisions:
+
+## Working-tree changes
+- `src/...`: ...
+- Uncommitted changes: yes / no
+- Preserve unrelated changes.
+
+## Verification
+- Commands run: `...`
+- Actual results: pass / fail / not run
+- Remaining failures: ...
+
+## Next steps
+1. ...
+2. ...
+
+## Constraints
+- Scope, risks, or files that must not change.
+- Never include secrets, tokens, or personal data.</code></pre>
+          <p>State what you verified and what is still only a hypothesis. Avoid a vague note like “continue fixing the bug”; name the relevant files, failing behavior, related tests, and the first action to take.</p>
+          <h3>Ask the current Copilot session to prepare the handoff</h3>
+          <pre><code>Prepare a handoff for the current task in `docs/handoff.md`.
+First inspect git status/diff and the relevant conversation context.
+Record the goal, completed work, uncommitted changes, tests actually run
+and their real results, open decisions/risks, and up to three next steps.
+Do not change unrelated code, include secrets, or claim tests passed
+unless they were run. Show me a summary of the handoff when done.</code></pre>
+          <h3>Ask the next Copilot session to take over</h3>
+          <pre><code>Read `docs/handoff.md` and inspect the current Git working tree.
+Summarize the goal, current status, uncommitted changes, and next step.
+Do not edit files until you confirm the handoff matches the working tree.
+If anything conflicts, explain the mismatch and ask me first.</code></pre>
+          <p>Handoff files can become stale. Have the next agent compare the note with the actual files and current test results before continuing.</p>
+        </section>
+
+        <section id="local">
+          <h2>4. Continue locally in VS Code or a new session</h2>
+          <ol>
+            <li>If you're only pausing, reopen or resume the same Copilot session when available.</li>
+            <li>For a new chat, ask Copilot to read <code>docs/handoff.md</code> and check <code>git status</code> before taking action.</li>
+            <li>Keep shared project knowledge—build/test commands, conventions, architecture, and safety requirements—in repository instructions.</li>
+            <li>When switching machines, sync the branch and required changes. Uncommitted files on the old machine do not appear on the new one automatically.</li>
+          </ol>
+          <p>GitHub Copilot supports repository custom instructions such as <code>.github/copilot-instructions.md</code>. Keep this file for <em>durable project knowledge</em>, not as a task diary. You can add a short handoff convention:</p>
+          <pre><code>## Handoff
+- When asked to hand off a task, update `docs/handoff.md`.
+- List changed files, tests run, and observed results.
+- Do not include secrets or replace test results with assumptions.</code></pre>
+          <p>This gives Copilot a repeatable format when you ask for a handoff. Don't require updates after every chat turn unless your workflow needs them; otherwise the file quickly becomes noisy and outdated.</p>
+        </section>
+
+        <section id="delegate">
+          <h2>5. Delegate unfinished work to Copilot cloud agent</h2>
+          <p>Copilot CLI offers local <strong>Autopilot</strong> and remote <strong><code>/delegate</code></strong>. Autopilot keeps working on your machine. To let work continue in the background on GitHub, delegate it:</p>
+          <pre><code>/delegate Read `docs/handoff.md`, inspect the branch and working tree,
+complete the next step only, run the listed relevant tests, and update
+the results. If the handoff conflicts with the code, stop and report why.</code></pre>
+          <p>You can also prefix a prompt with <code>&amp;</code>. GitHub's documented flow asks about checkpointing unstaged changes onto a new branch. The cloud agent works in the background and opens a draft pull request for review. By default, the PR targets the current branch; specify another target with <code>--base</code>.</p>
+          <pre><code>/delegate --base main Complete the remaining work in `docs/handoff.md`,
+run the relevant tests, and open a draft PR with a concise summary.</code></pre>
+          <div class="callout warn">
+            <div class="callout-label">Before approving a checkpoint</div>
+            <ul style="margin-bottom:0;">
+              <li>Review <code>git diff</code> and separate task changes from unrelated personal changes.</li>
+              <li>Confirm the handoff and required files are included in the branch/checkpoint.</li>
+              <li>Specify scope, required tests, and conditions that should make the agent stop and ask.</li>
+              <li>Review the diff and test evidence in the draft PR. “Agent finished” does not mean “verified.”</li>
+            </ul>
+          </div>
+          <p>Choose between Autopilot and delegate based on where the work should run, what resources it needs, and how closely you want to supervise it.</p>
+        </section>
+
+        <section id="hooks">
+          <h2>6. Automate handoff loading with Copilot CLI hooks</h2>
+          <p>Copilot CLI supports repository hooks in <code>.github/hooks/*.json</code>. A <code>sessionStart</code> prompt hook can ask Copilot to read the handoff when a new <strong>interactive</strong> CLI session starts:</p>
+          <pre><code>{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "type": "prompt",
+        "prompt": "If docs/handoff.md exists, read it and inspect git status. Summarize the task, uncertainties, and proposed next step. Do not edit code until the user confirms."
+      }
+    ]
+  }
+}</code></pre>
+          <p>Save this as, for example, <code>.github/hooks/load-handoff.json</code>. When you open a new interactive Copilot CLI session in that repository, the hook submits a prompt so the agent can read the file. <strong>This automates loading context; it does not generate the handoff.</strong></p>
+          <div class="callout">
+            <div class="callout-label">Know the limitations</div>
+            <ul style="margin-bottom:0;">
+              <li>Copilot CLI prompt hooks run only for new interactive sessions—not when resuming a session or using non-interactive prompt mode.</li>
+              <li>A <code>sessionEnd</code> hook receives metadata such as session ID, working directory, and end reason—not the full transcript required to write a task summary.</li>
+              <li>Hooks run commands automatically and may access repository data. Use only hooks you understand, keep scripts short, and never log secrets.</li>
+              <li>Hook support and configuration can differ between Copilot CLI, cloud agent, and VS Code. Don't assume one configuration works identically across all surfaces.</li>
+            </ul>
+          </div>
+          <p><strong>Practical workflow:</strong> ask the current agent to write a handoff while it still has the task context; review the file and diff; make the required files available to the next agent; then use a startup hook to remind the new CLI session to read the handoff.</p>
+        </section>
+
+        <section id="checklist">
+          <h2>7. Before leaving the session</h2>
+          <p>Check each item before closing the chat, switching machines, or delegating:</p>
+          <ul class="checklist">
+            <li><input type="checkbox" id="c1" /><label for="c1">The handoff states the goal and a concrete next step.</label></li>
+            <li><input type="checkbox" id="c2" /><label for="c2"><code>git status</code> and the diff have been checked for uncommitted changes.</label></li>
+            <li><input type="checkbox" id="c3" /><label for="c3">Test results are factual; anything not run is labeled as not run.</label></li>
+            <li><input type="checkbox" id="c4" /><label for="c4">The handoff and prompt contain no tokens, secrets, or sensitive personal data.</label></li>
+            <li><input type="checkbox" id="c5" /><label for="c5">For delegation, the checkpoint and target branch have been reviewed.</label></li>
+            <li><input type="checkbox" id="c6" /><label for="c6">The next session must verify the handoff against the code before editing.</label></li>
+          </ul>
+          <p id="checkStatus">Progress: 0 / 6 items</p>
+        </section>
+
+        <section class="callout good">
+          <div class="callout-label">Conclusion</div>
+          <p style="margin:0;">Resume the session when you need the same conversation context. Save a handoff file when moving to a fresh chat. Use <code>/delegate</code> when you want work to continue on GitHub. Hooks can help the next session load context consistently, but they don't replace a useful summary.</p>
+        </section>
+
+        <section class="author-card">
+          <div><h3>🤖 Cao Thanh Phu</h3><p>AI • Technology • Creativity — Applying AI to engineering workflows &amp; digital creativity.</p></div>
+          <div class="author-links">
+            <a class="pill" href="../index.html">Portfolio</a><a class="pill" href="../blog.html">All Articles</a>
+            <a class="pill" href="https://www.youtube.com/@CaoThanhPh%C3%BA" target="_blank" rel="noopener">YouTube</a>
+            <a class="pill" href="https://www.linkedin.com/in/ctphu/" target="_blank" rel="noopener">LinkedIn</a>
+          </div>
+        </section>
+
+        <footer id="references">
+          <h3 style="margin-top:0;">Official references</h3>
+          <ul>
+            <li><a href="https://docs.github.com/en/copilot/how-tos/copilot-cli/use-copilot-cli/delegate-tasks-to-cca" target="_blank" rel="noopener">Delegating tasks to Copilot: Autopilot and /delegate</a></li>
+            <li><a href="https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/use-hooks" target="_blank" rel="noopener">Using hooks with GitHub Copilot CLI</a> · <a href="https://docs.github.com/en/copilot/reference/hooks-reference" target="_blank" rel="noopener">GitHub Copilot hooks reference</a></li>
+            <li><a href="https://docs.github.com/en/copilot/concepts/prompting-and-context/custom-instructions" target="_blank" rel="noopener">Custom instructions for GitHub Copilot</a> · <a href="https://code.visualstudio.com/docs/agent-customization/hooks" target="_blank" rel="noopener">Agent hooks in Visual Studio Code</a></li>
+          </ul>
+          <p><small>Feature availability and behavior may vary by client, version, and organization policy. Check the official documentation before adopting hooks in a shared workflow.</small></p>
+          <p><a href="./github-copilot-handoff-en.md" download>Download the Markdown version</a></p>
+        </footer>
+      </article>
+    </main>
+  </div>
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var toggle = document.getElementById('themeToggle');
+      var icon = document.getElementById('themeIcon');
+      var label = document.getElementById('themeLabel');
+      var saved = localStorage.getItem('ctphu-blog-theme');
+      if (saved === 'light' || saved === 'dark') root.setAttribute('data-theme', saved);
+      function syncTheme() {
+        var dark = root.getAttribute('data-theme') !== 'light';
+        icon.textContent = dark ? '☀️' : '🌙';
+        label.textContent = dark ? 'Light' : 'Dark';
+      }
+      syncTheme();
+      toggle.addEventListener('click', function () {
+        var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        root.setAttribute('data-theme', next);
+        localStorage.setItem('ctphu-blog-theme', next);
+        syncTheme();
+      });
+
+      var bar = document.getElementById('progressBar');
+      function updateProgress() {
+        var height = document.documentElement.scrollHeight - window.innerHeight;
+        var value = height > 0 ? Math.min(100, Math.max(0, window.scrollY / height * 100)) : 0;
+        bar.style.width = value.toFixed(1) + '%';
+      }
+      window.addEventListener('scroll', updateProgress, { passive: true });
+      updateProgress();
+
+      var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+      var targets = links.map(function (link) {
+        var element = document.querySelector(link.getAttribute('href'));
+        return element ? { link: link, element: element } : null;
+      }).filter(Boolean);
+      function updateToc() {
+        var active = targets[0];
+        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24) active = targets[targets.length - 1];
+        else targets.forEach(function (target) {
+          if (target.element.getBoundingClientRect().top <= 120) active = target;
+        });
+        links.forEach(function (link) { link.classList.toggle('active', active && link === active.link); });
+      }
+      window.addEventListener('scroll', updateToc, { passive: true });
+      window.addEventListener('hashchange', updateToc);
+      updateToc();
+
+      var checks = Array.prototype.slice.call(document.querySelectorAll('.checklist input'));
+      var status = document.getElementById('checkStatus');
+      function updateChecklist() {
+        var done = checks.filter(function (check) { return check.checked; }).length;
+        status.textContent = 'Progress: ' + done + ' / ' + checks.length + ' items' + (done === checks.length ? ' — Ready to hand off.' : '');
+        status.style.color = done === checks.length ? 'var(--good)' : 'var(--muted)';
+      }
+      checks.forEach(function (check) { check.addEventListener('change', updateChecklist); });
+    })();
+  </script>
+</body>
+</html>

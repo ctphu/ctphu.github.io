@@ -20,6 +20,25 @@
 
 window.BLOG_POSTS = [
   {
+    id: 'github-copilot-handoff',
+    date: '2026-12-23',
+    category: 'ai-tools',
+    icon: '🔁',
+    tags: ['GitHub Copilot', 'Handoff', 'Copilot CLI', 'Cloud Agent', 'Hooks'],
+    en: {
+      title: 'Handoff Unfinished Work with GitHub Copilot: VS Code, CLI, and Cloud Agent',
+      excerpt: 'Transfer task state with handoff.md, resume a session, delegate through Copilot CLI /delegate, and load context with hooks.',
+      url: 'blog/github-copilot-handoff-en.html',
+      readTime: '~8 min read'
+    },
+    vi: {
+      title: 'Đang làm dở với AI? Handoff công việc qua GitHub Copilot như thế nào?',
+      excerpt: 'Cách lưu trạng thái vào handoff.md, tiếp tục trong VS Code, giao việc bằng Copilot CLI /delegate và tự động nạp ngữ cảnh với Hooks.',
+      url: 'blog/github-copilot-handoff.html',
+      readTime: '~8 phút đọc'
+    }
+  },
+  {
     id: 'antigravity-quota-limit-and-caching',
     date: '2026-12-19',
     category: 'ai-tools',
