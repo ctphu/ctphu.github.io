@@ -1082,7 +1082,7 @@
               <p style="margin-bottom:8px;">Khi vòng lặp dừng, <code>Stop</code> hook nhận payload JSON qua <code>stdin</code> gồm <code>transcriptPath</code>, <code>artifactDirectoryPath</code>, <code>cwd</code>, <code>terminationReason</code>, <code>error</code>, <code>fullyIdle</code>, <code>conversationId</code>, <code>rootConversationId</code> <em>(App <code>v2.38.0+</code>, CLI <code>v1.5.22+</code>)</em> và <code>lastUserInput</code>:</p>
               <ul style="margin-bottom:0;">
                 <li><strong>Bỏ qua subagents:</strong> chỉ ghi khi <code>fullyIdle === true</code> và <code>!rootConversationId || conversationId === rootConversationId</code> để tránh subagent ghi đè <code>handoff.md</code> của luồng chính.</li>
-                <li><strong>Điều kiện còn dang dở:</strong> <code>terminationReason</code> thuộc nhóm bị ngắt (<code>"ERROR"</code> do hết limit 5h/tuần, <code>"MAX_INVOCATIONS"</code>, <code>"MAX_TOKEN_BUDGET_EXCEEDED"</code>, <code>"USER_CANCELED"</code>) <strong>hoặc</strong> repo vẫn còn thay đổi chưa commit (<code>git status --porcelain</code> khác rỗng) / plan còn mục <code>- [ ]</code>.</li>
+                <li><strong>Điều kiện còn dang dở:</strong> <code>terminationReason</code> thuộc nhóm bị ngắt (<code>"ERROR"</code> do hết limit 5h/tuần, <code>"MAX_INVOCATIONS"</code>, <code>"MAX_TOKEN_BUDGET_EXCEEDED"</code>, <code>"USER_CANCELED"</code>) <strong>hoặc</strong> repo vẫn còn thay đổi chưa commit (<code>git status --short</code> khác rỗng — nhớ loại trừ chính <code>.agents/handoff.md</code> và thêm vào <code>.gitignore</code> để không tự kích hoạt ghi đè ở mọi turn hoàn thành bình thường).</li>
               </ul>
             </div>
 
@@ -1119,29 +1119,21 @@
               </table>
             </div>
 
-            <p style="margin-bottom:6px;"><strong>Cấu hình <code>.agents/hooks.json</code></strong> <em>(trên Windows Antigravity chạy qua <code>cmd.exe</code>, nên dùng <code>node</code> thay vì <code>.sh</code> để chạy đa nền tảng):</em></p>
+            <p style="margin-bottom:6px;"><strong>Cấu hình <code>.agents/hooks.json</code></strong> <em>(<code>Stop</code> và <code>SessionStart</code> dùng mảng <strong>phẳng (flat)</strong> — không bọc <code>matcher</code>/<code>hooks</code> — và <code>command</code> chạy tương đối từ thư mục chứa <code>hooks.json</code>, nên <code>./hooks/...</code> dùng chung được cho cả workspace <code>.agents/</code> lẫn global <code>~/.gemini/config/</code>. Trên Windows Antigravity chạy qua <code>cmd.exe</code>, nên dùng <code>node</code> thay vì <code>.sh</code>):</em></p>
             <pre><code>{
   "auto-handoff": {
     "Stop": [
       {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node ./.agents/hooks/auto-handoff.js",
-            "timeout": 15
-          }
-        ]
+        "type": "command",
+        "command": "node ./hooks/auto-handoff.js",
+        "timeout": 15
       }
     ],
     "SessionStart": [
       {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node ./.agents/hooks/inject-handoff.js",
-            "timeout": 10
-          }
-        ]
+        "type": "command",
+        "command": "node ./hooks/inject-handoff.js",
+        "timeout": 10
       }
     ]
   }
@@ -1152,41 +1144,105 @@
 const path = require('path');
 const { execSync } = require('child_process');
 
-const input = JSON.parse(fs.readFileSync(0, 'utf8') || '{}');
-const isSubagent = input.rootConversationId &amp;&amp; input.conversationId !== input.rootConversationId;
-
-if (isSubagent || input.fullyIdle === false) {
-  console.log('{}');
+function done() {
+  console.log(JSON.stringify({ decision: '' })); // luôn exit 0, KHÔNG trả "continue"
   process.exit(0);
 }
 
-const cwd = input.cwd || process.cwd();
+let input = {};
+try {
+  const raw = fs.readFileSync(0, 'utf8');
+  if (raw &amp;&amp; raw.trim()) {
+    input = JSON.parse(raw);
+  }
+} catch {
+  done();
+}
+
+const isSubagent =
+  Boolean(input.rootConversationId) &amp;&amp;
+  Boolean(input.conversationId) &amp;&amp;
+  input.conversationId !== input.rootConversationId;
+
+if (isSubagent || input.fullyIdle === false) {
+  done();
+}
+
+const cwd =
+  input.cwd ||
+  (Array.isArray(input.workspacePaths) &amp;&amp; input.workspacePaths[0]) ||
+  '';
+
+if (!cwd || !fs.existsSync(cwd)) {
+  done();
+}
+
 const run = (cmd) =&gt; {
   try {
-    return execSync(cmd, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    return execSync(cmd, {
+      cwd,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
   } catch {
     return '';
   }
 };
 
-const gitStatus = run('git status --short');
+const gitStatusRaw = run('git status --short');
+const gitStatusLines = gitStatusRaw
+  ? gitStatusRaw
+      .split(/\r?\n/)
+      .filter(
+        (line) =&gt;
+          line.trim() &amp;&amp;
+          !line.includes('.agents/handoff.md') &amp;&amp;
+          !line.includes('.agents\\handoff.md')
+      )
+  : [];
+const gitStatus = gitStatusLines.join('\n');
 const gitStat = run('git diff --stat');
-const interrupted = new Set(['ERROR', 'MAX_INVOCATIONS', 'MAX_TOKEN_BUDGET_EXCEEDED', 'USER_CANCELED']);
-const isUnfinished = interrupted.has(input.terminationReason) || gitStatus.length &gt; 0;
+
+const interrupted = new Set([
+  'ERROR',
+  'MAX_INVOCATIONS',
+  'MAX_TOKEN_BUDGET_EXCEEDED',
+  'USER_CANCELED',
+]);
+const isUnfinished =
+  interrupted.has(input.terminationReason) || gitStatus.length &gt; 0;
 
 if (!isUnfinished) {
-  console.log('{}');
-  process.exit(0);
+  done();
 }
 
 let recentLines = [];
-if (input.transcriptPath &amp;&amp; fs.existsSync(input.transcriptPath)) {
-  recentLines = fs.readFileSync(input.transcriptPath, 'utf8').trim().split('\n').slice(-12);
+try {
+  if (input.transcriptPath &amp;&amp; fs.existsSync(input.transcriptPath)) {
+    recentLines = fs
+      .readFileSync(input.transcriptPath, 'utf8')
+      .trim()
+      .split(/\r?\n/)
+      .slice(-12);
+  }
+} catch {
+  recentLines = [];
 }
 
-const artifacts = (input.artifactDirectoryPath &amp;&amp; fs.existsSync(input.artifactDirectoryPath))
-  ? fs.readdirSync(input.artifactDirectoryPath).filter((f) =&gt; !f.startsWith('.')).slice(0, 15)
-  : [];
+let artifacts = [];
+try {
+  if (
+    input.artifactDirectoryPath &amp;&amp;
+    fs.existsSync(input.artifactDirectoryPath)
+  ) {
+    artifacts = fs
+      .readdirSync(input.artifactDirectoryPath)
+      .filter((f) =&gt; !f.startsWith('.'))
+      .slice(0, 15);
+  }
+} catch {
+  artifacts = [];
+}
 
 const md = [
   '# Auto Handoff Snapshot',
@@ -1196,44 +1252,100 @@ const md = [
   `- **Last user input:** ${input.lastUserInput || '(none)'}`,
   '',
   '## Git status',
-  '```text', gitStatus || '(clean)', '```',
+  '```text',
+  gitStatus || '(clean)',
+  '```',
   '',
   '## Git diff --stat',
-  '```text', gitStat || '(no unstaged diff)', '```',
+  '```text',
+  gitStat || '(no unstaged diff)',
+  '```',
   '',
-  artifacts.length ? `## Artifacts\n${artifacts.map((a) =&gt; `- \`${a}\``).join('\n')}` : '',
+  artifacts.length
+    ? `## Artifacts\n${artifacts.map((a) =&gt; `- \`${a}\``).join('\n')}`
+    : '',
   '',
   `## Transcript tail (last ${recentLines.length} entries)`,
-  '```jsonl', recentLines.join('\n').slice(0, 6000), '```',
-].filter((line) =&gt; line !== null).join('\n');
+  '```jsonl',
+  recentLines.join('\n').slice(0, 6000),
+  '```',
+]
+  .filter((line) =&gt; line !== null)
+  .join('\n');
 
-const outPath = path.join(cwd, '.agents', 'handoff.md');
-fs.mkdirSync(path.dirname(outPath), { recursive: true });
-fs.writeFileSync(outPath, md, 'utf8');
-console.log('{}'); // luôn exit 0, KHÔNG trả {"decision": "continue"}</code></pre>
+try {
+  const outPath = path.join(cwd, '.agents', 'handoff.md');
+  fs.mkdirSync(path.dirname(outPath), { recursive: true });
+  fs.writeFileSync(outPath, md, 'utf8');
+} catch {
+  // fail open
+}
+
+done();</code></pre>
 
             <p style="margin-bottom:6px;"><strong>Script <code>.agents/hooks/inject-handoff.js</code> (sự kiện <code>SessionStart</code>):</strong></p>
             <pre><code>const fs = require('fs');
 const path = require('path');
 
-const input = JSON.parse(fs.readFileSync(0, 'utf8') || '{}');
-const handoffPath = path.join(input.cwd || process.cwd(), '.agents', 'handoff.md');
-const MAX_AGE_MS = 12 * 60 * 60 * 1000;
-
-if (!fs.existsSync(handoffPath) || Date.now() - fs.statSync(handoffPath).mtimeMs &gt; MAX_AGE_MS) {
+let input = {};
+try {
+  const raw = fs.readFileSync(0, 'utf8');
+  if (raw &amp;&amp; raw.trim()) {
+    input = JSON.parse(raw);
+  }
+} catch {
   console.log('{}');
   process.exit(0);
 }
 
-console.log(JSON.stringify({
-  injectSteps: [
-    {
-      systemMessage: {
-        systemMessage: 'Có bản bàn giao công việc dang dở tại `.agents/handoff.md`. Chỉ đọc file này khi người dùng muốn tiếp tục task trước đó.'
-      }
-    }
-  ]
-}));</code></pre>
+const isSubagent =
+  Boolean(input.rootConversationId) &amp;&amp;
+  Boolean(input.conversationId) &amp;&amp;
+  input.conversationId !== input.rootConversationId;
+
+if (isSubagent) {
+  console.log('{}');
+  process.exit(0);
+}
+
+const cwd =
+  input.cwd ||
+  (Array.isArray(input.workspacePaths) &amp;&amp; input.workspacePaths[0]) ||
+  '';
+
+if (!cwd) {
+  console.log('{}');
+  process.exit(0);
+}
+
+const handoffPath = path.join(cwd, '.agents', 'handoff.md');
+const MAX_AGE_MS = 12 * 60 * 60 * 1000;
+
+try {
+  if (
+    !fs.existsSync(handoffPath) ||
+    Date.now() - fs.statSync(handoffPath).mtimeMs &gt; MAX_AGE_MS
+  ) {
+    console.log('{}');
+    process.exit(0);
+  }
+} catch {
+  console.log('{}');
+  process.exit(0);
+}
+
+console.log(
+  JSON.stringify({
+    injectSteps: [
+      {
+        systemMessage: {
+          systemMessage:
+            'Có bản bàn giao công việc dang dở tại `.agents/handoff.md`. Chỉ đọc file này khi người dùng muốn tiếp tục task trước đó.',
+        },
+      },
+    ],
+  })
+);</code></pre>
 
             <div class="callout good">
               <div class="callout-label">Lưu ý bảo vệ Prompt Cache</div>
